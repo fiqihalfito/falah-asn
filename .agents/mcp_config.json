@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "drizzle": {
+      "command": "bun",
+      "args": ["run", "drizzle-kit", "mcp"]
+    }
+  }
+}

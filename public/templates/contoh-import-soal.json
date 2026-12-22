@@ -1,0 +1,59 @@
+[
+  {
+    "category": "TWK",
+    "subtopic": "Pilar Negara",
+    "difficulty": "mudah",
+    "stem": "Lambang negara Republik Indonesia adalah Garuda Pancasila dengan semboyan...",
+    "options": [
+      { "key": "A", "text": "Tut Wuri Handayani", "score": 0 },
+      { "key": "B", "text": "Bhinneka Tunggal Ika", "score": 5 },
+      { "key": "C", "text": "Ing Ngarsa Sung Tuladha", "score": 0 },
+      { "key": "D", "text": "Satyaku Kudarmakan", "score": 0 },
+      { "key": "E", "text": "Gemah Ripah Loh Jinawi", "score": 0 }
+    ],
+    "explanation": "Berdasarkan Pasal 36A UUD NRI Tahun 1945, lambang negara ialah Garuda Pancasila dengan semboyan Bhinneka Tunggal Ika."
+  },
+  {
+    "category": "TIU",
+    "subtopic": "Numerik - Berhitung",
+    "difficulty": "sedang",
+    "stem": "Jika $3x - 7 = 14$, maka nilai dari $2x + 5$ adalah...",
+    "options": [
+      { "key": "A", "text": "$17$", "score": 0 },
+      { "key": "B", "text": "$19$", "score": 5 },
+      { "key": "C", "text": "$21$", "score": 0 },
+      { "key": "D", "text": "$23$", "score": 0 },
+      { "key": "E", "text": "$25$", "score": 0 }
+    ],
+    "explanation": "Dari $3x - 7 = 14$ diperoleh $3x = 21 \\implies x = 7$. Maka $2(7) + 5 = 19$."
+  },
+  {
+    "category": "TIU",
+    "subtopic": "Figural - Analogi",
+    "difficulty": "mudah",
+    "stem": "Tentukan bangun dengan jumlah sisi terbanyak di bawah ini.",
+    "stemSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 70\" width=\"180\" height=\"70\"><polygon points=\"35,10 60,60 10,60\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"/><rect x=\"75\" y=\"15\" width=\"45\" height=\"45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"/><circle cx=\"150\" cy=\"37\" r=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"/></svg>",
+    "options": [
+      { "key": "A", "text": "Segitiga (3 sisi)", "score": 0 },
+      { "key": "B", "text": "Segi empat (4 sisi)", "score": 0 },
+      { "key": "C", "text": "Segi lima (5 sisi)", "score": 0 },
+      { "key": "D", "text": "Segi enam (6 sisi)", "score": 5 },
+      { "key": "E", "text": "Lingkaran", "score": 0 }
+    ],
+    "explanation": "Segi enam memiliki 6 sisi lurus, lebih banyak daripada segitiga, segi empat, dan segi lima."
+  },
+  {
+    "category": "TKP",
+    "subtopic": "Profesionalisme",
+    "difficulty": "sedang",
+    "stem": "Atasan memberikan tugas mendadak dengan tenggat ketat di akhir jam kerja saat Anda memiliki rencana pribadi. Anda akan...",
+    "options": [
+      { "key": "A", "text": "Menolak langsung dan tetap pulang tepat waktu.", "score": 1 },
+      { "key": "B", "text": "Mengerjakan dengan asal-asalan agar cepat selesai.", "score": 2 },
+      { "key": "C", "text": "Melimpahkan tugas tersebut kepada rekan magang.", "score": 3 },
+      { "key": "D", "text": "Menerima tugas dengan berat hati dan menyelesaikannya esok hari.", "score": 4 },
+      { "key": "E", "text": "Menyelesaikan tugas mendadak secara optimal sambil mengomunikasikan prioritas kerja dengan profesional.", "score": 5 }
+    ],
+    "explanation": "Komitmen terhadap tanggung jawab instansi dan kualitas hasil kerja menunjukkan profesionalisme tertinggi."
+  }
+]

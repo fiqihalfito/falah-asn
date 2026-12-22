@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: docker.io/library/postgres:18
+    container_name: falah-asn-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fiqih
+      POSTGRES_PASSWORD: fiqih
+      POSTGRES_DB: falah_asn
+    ports:
+      - "5402:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fiqih -d falah_asn"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
