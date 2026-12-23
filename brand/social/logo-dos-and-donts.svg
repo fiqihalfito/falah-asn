@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <filter id="bad-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="6" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="#F7FAFB"/>
+
+  <!-- Header -->
+  <text x="72" y="74" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" letter-spacing="3" fill="#0E786E">PANDUAN PENGGUNAAN LOGO  ·  FALAH ASN</text>
+  <text x="72" y="116" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="36" font-weight="650" letter-spacing="-0.8" fill="#121E26">Aturan Penggunaan yang Dianjurkan &amp; Dilarang (Do's &amp; Don'ts)</text>
+  <line x1="72" y1="144" x2="1528" y2="144" stroke="#DCE7EA" stroke-width="1.5"/>
+
+  <!-- Row 1: 2 Correct Usage Cards (Green) -->
+  <!-- DO 1 -->
+  <g transform="translate(72, 176)">
+    <rect width="708" height="206" rx="18" fill="#FFFFFF" stroke="#BBE5D6" stroke-width="1.5"/>
+    <rect x="24" y="20" width="108" height="28" rx="14" fill="#E6F7F1"/>
+    <text x="78" y="39" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#148F63">✓ BENAR</text>
+    <g transform="translate(184, 58) scale(1.0)">
+      <g transform="translate(12, 12) scale(1.1)">
+    <defs>
+      <linearGradient id="do1-l" x1="8" y1="10" x2="28" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0E786E"/>
+        <stop offset="100%" stop-color="#095C54"/>
+      </linearGradient>
+      <linearGradient id="do1-r" x1="50" y1="23.8" x2="30" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#2BB8A6"/>
+        <stop offset="100%" stop-color="#0E786E"/>
+      </linearGradient>
+    </defs>
+    <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="url(#do1-l)"/>
+    <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="url(#do1-r)"/>
+    <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="#117D73"/>
+    <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#DFAA44"/></g>
+      <text x="96" y="53" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="650" letter-spacing="-1.0" fill="#121E26">Falah ASN</text>
+      <text x="98" y="73" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" letter-spacing="3.4" fill="#546572">SIMULASI CAT CPNS</text>
+    </g>
+    <text x="24" y="182" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="500" fill="#546572">Gunakan varian Primary pada latar terang polos (#FFFFFF / #F7FAFB) dengan ruang aman cukup.</text>
+  </g>
+
+  <!-- DO 2 -->
+  <g transform="translate(820, 176)">
+    <rect width="708" height="206" rx="18" fill="#0F1920" stroke="#25404B" stroke-width="1.5"/>
+    <rect x="24" y="20" width="108" height="28" rx="14" fill="#123E38"/>
+    <text x="78" y="39" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#45D4C1">✓ BENAR</text>
+    <g transform="translate(184, 58) scale(1.0)">
+      <g transform="translate(12, 12) scale(1.1)">
+        <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="#2BB8A6"/>
+        <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="#48D6C3"/>
+        <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="#35C4B2"/>
+        <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#E7BA5E"/>
+      </g>
+      <text x="96" y="53" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="650" letter-spacing="-1.0" fill="#FFFFFF">Falah ASN</text>
+      <text x="98" y="73" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" letter-spacing="3.4" fill="#96A8B5">SIMULASI CAT CPNS</text>
+    </g>
+    <text x="24" y="182" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="500" fill="#96A8B5">Gunakan varian Dark / Luminous pada latar gelap (#0F1920) agar kontras tetap tinggi.</text>
+  </g>
+
+  <!-- Row 2 & 3: 6 Incorrect Usage Cards (Red, 3x2 grid) -->
+  <!-- DONT 1: Stretch / Distort -->
+  <g transform="translate(72, 412)">
+    <rect width="460" height="204" rx="18" fill="#FFFFFF" stroke="#F4C7C7" stroke-width="1.5"/>
+    <rect x="20" y="18" width="112" height="26" rx="13" fill="#FDECEC"/>
+    <text x="76" y="35" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#D93838">✕ DILARANG</text>
+    <g transform="translate(64, 62) scale(1.05, 0.56)">
+      <g transform="translate(12, 12) scale(1.1)">
+    <defs>
+      <linearGradient id="d1-l" x1="8" y1="10" x2="28" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0E786E"/>
+        <stop offset="100%" stop-color="#095C54"/>
+      </linearGradient>
+      <linearGradient id="d1-r" x1="50" y1="23.8" x2="30" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#2BB8A6"/>
+        <stop offset="100%" stop-color="#0E786E"/>
+      </linearGradient>
+    </defs>
+    <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="url(#d1-l)"/>
+    <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="url(#d1-r)"/>
+    <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="#117D73"/>
+    <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#DFAA44"/></g>
+      <text x="96" y="53" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="650" letter-spacing="-1.0" fill="#121E26">Falah ASN</text>
+      <text x="98" y="73" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" letter-spacing="3.4" fill="#546572">SIMULASI CAT CPNS</text>
+    </g>
+    <text x="20" y="176" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="600" fill="#121E26">Jangan menarik atau memipihkan rasio aspek.</text>
+  </g>
+
+  <!-- DONT 2: Off-brand colors -->
+  <g transform="translate(570, 412)">
+    <rect width="460" height="204" rx="18" fill="#FFFFFF" stroke="#F4C7C7" stroke-width="1.5"/>
+    <rect x="20" y="18" width="112" height="26" rx="13" fill="#FDECEC"/>
+    <text x="76" y="35" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#D93838">✕ DILARANG</text>
+    <g transform="translate(96, 58) scale(0.76)">
+      <g transform="translate(12, 12) scale(1.1)">
+        <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="#E11D48"/>
+        <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="#9333EA"/>
+        <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="#F97316"/>
+        <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#22C55E"/>
+      </g>
+      <text x="96" y="53" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="650" letter-spacing="-1.0" fill="#7E22CE">Falah ASN</text>
+      <text x="98" y="73" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" letter-spacing="3.4" fill="#E11D48">SIMULASI CAT CPNS</text>
+    </g>
+    <text x="20" y="176" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="600" fill="#121E26">Jangan mengganti warna di luar palet resmi.</text>
+  </g>
+
+  <!-- DONT 3: Rotate / Tilt -->
+  <g transform="translate(1068, 412)">
+    <rect width="460" height="204" rx="18" fill="#FFFFFF" stroke="#F4C7C7" stroke-width="1.5"/>
+    <rect x="20" y="18" width="112" height="26" rx="13" fill="#FDECEC"/>
+    <text x="76" y="35" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#D93838">✕ DILARANG</text>
+    <g transform="translate(104, 82) rotate(-11) scale(0.74)">
+      <g transform="translate(12, 12) scale(1.1)">
+    <defs>
+      <linearGradient id="d3-l" x1="8" y1="10" x2="28" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0E786E"/>
+        <stop offset="100%" stop-color="#095C54"/>
+      </linearGradient>
+      <linearGradient id="d3-r" x1="50" y1="23.8" x2="30" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#2BB8A6"/>
+        <stop offset="100%" stop-color="#0E786E"/>
+      </linearGradient>
+    </defs>
+    <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="url(#d3-l)"/>
+    <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="url(#d3-r)"/>
+    <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="#117D73"/>
+    <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#DFAA44"/></g>
+      <text x="96" y="53" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="650" letter-spacing="-1.0" fill="#121E26">Falah ASN</text>
+      <text x="98" y="73" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" letter-spacing="3.4" fill="#546572">SIMULASI CAT CPNS</text>
+    </g>
+    <text x="20" y="176" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="600" fill="#121E26">Jangan memutar atau memiringkan logo.</text>
+  </g>
+
+  <!-- DONT 4: Heavy drop shadow / effects -->
+  <g transform="translate(72, 644)">
+    <rect width="460" height="204" rx="18" fill="#FFFFFF" stroke="#F4C7C7" stroke-width="1.5"/>
+    <rect x="20" y="18" width="112" height="26" rx="13" fill="#FDECEC"/>
+    <text x="76" y="35" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#D93838">✕ DILARANG</text>
+    <g transform="translate(96, 58) scale(0.76)" filter="url(#bad-shadow)">
+      <g transform="translate(12, 12) scale(1.1)">
+    <defs>
+      <linearGradient id="d4-l" x1="8" y1="10" x2="28" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0E786E"/>
+        <stop offset="100%" stop-color="#095C54"/>
+      </linearGradient>
+      <linearGradient id="d4-r" x1="50" y1="23.8" x2="30" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#2BB8A6"/>
+        <stop offset="100%" stop-color="#0E786E"/>
+      </linearGradient>
+    </defs>
+    <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="url(#d4-l)"/>
+    <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="url(#d4-r)"/>
+    <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="#117D73"/>
+    <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#DFAA44"/></g>
+      <text x="96" y="53" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="650" letter-spacing="-1.0" fill="#121E26">Falah ASN</text>
+      <text x="98" y="73" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" letter-spacing="3.4" fill="#546572">SIMULASI CAT CPNS</text>
+    </g>
+    <text x="20" y="176" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="600" fill="#121E26">Jangan menambahkan drop shadow atau glow berat.</text>
+  </g>
+
+  <!-- DONT 5: Low contrast background -->
+  <g transform="translate(570, 644)">
+    <rect width="460" height="204" rx="18" fill="#0E786E" stroke="#F4C7C7" stroke-width="1.5"/>
+    <rect x="20" y="18" width="112" height="26" rx="13" fill="#FDECEC"/>
+    <text x="76" y="35" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#D93838">✕ DILARANG</text>
+    <g transform="translate(96, 58) scale(0.76)">
+      <g transform="translate(12, 12) scale(1.1)">
+    <defs>
+      <linearGradient id="d5-l" x1="8" y1="10" x2="28" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0E786E"/>
+        <stop offset="100%" stop-color="#095C54"/>
+      </linearGradient>
+      <linearGradient id="d5-r" x1="50" y1="23.8" x2="30" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#2BB8A6"/>
+        <stop offset="100%" stop-color="#0E786E"/>
+      </linearGradient>
+    </defs>
+    <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="url(#d5-l)"/>
+    <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="url(#d5-r)"/>
+    <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="#117D73"/>
+    <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#DFAA44"/></g>
+      <text x="96" y="53" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="650" letter-spacing="-1.0" fill="#121E26">Falah ASN</text>
+      <text x="98" y="73" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" letter-spacing="3.4" fill="#183A37">SIMULASI CAT CPNS</text>
+    </g>
+    <text x="20" y="176" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="600" fill="#FFFFFF">Jangan pasang logo berwarna di latar sewarna.</text>
+  </g>
+
+  <!-- DONT 6: Altering font / removing star -->
+  <g transform="translate(1068, 644)">
+    <rect width="460" height="204" rx="18" fill="#FFFFFF" stroke="#F4C7C7" stroke-width="1.5"/>
+    <rect x="20" y="18" width="112" height="26" rx="13" fill="#FDECEC"/>
+    <text x="76" y="35" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#D93838">✕ DILARANG</text>
+    <g transform="translate(92, 58) scale(0.76)">
+      <g transform="translate(12, 12) scale(1.1)">
+        <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="#0E786E"/>
+        <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="#2BB8A6"/>
+        <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="#117D73"/>
+      </g>
+      <text x="96" y="54" font-family="Georgia, serif" font-size="42" font-style="italic" fill="#121E26">Falah ASN</text>
+      <text x="98" y="75" font-family="Georgia, serif" font-size="13" fill="#546572">Simulasi CAT CPNS</text>
+    </g>
+    <text x="20" y="176" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="600" fill="#121E26">Jangan mengganti font atau menghapus bintang.</text>
+  </g>
+</svg>

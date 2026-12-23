@@ -2,7 +2,7 @@ import { Form, Link, redirect } from "react-router";
 import type { Route } from "./+types/login";
 import { getEnv } from "~/lib/env.server";
 import { getAuthCookieSession, getUserFromRequest } from "~/lib/session.server";
-import { BrandLogo } from "~/components/app-shell";
+import { BrandLogo, BrandMark } from "~/components/brand-logo";
 import { ThemeMenuToggle } from "~/components/theme-toggle";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
@@ -67,6 +67,7 @@ export default function LoginPage({ loaderData }: Route.ComponentProps) {
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 pb-16">
         <Card>
           <CardHeader className="text-center">
+            <BrandMark variant="mark" className="mx-auto mb-1 size-11" />
             <CardTitle className="text-2xl tracking-tight">Masuk ke Falah ASN</CardTitle>
             <CardDescription>
               Gunakan akun Google (Gmail) Anda untuk mengikuti Tryout SKD, menyimpan progres ujian, dan masuk leaderboard.

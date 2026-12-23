@@ -36,13 +36,24 @@ import {
 } from "lucide-react";
 
 export function meta(): Route.MetaDescriptors {
+  const title = "Falah ASN — Ikhtiar Tryout & Simulasi CAT SKD CPNS";
+  const description =
+    "Persiapkan diri menghadapi SKD CPNS dengan tryout CAT sesuai standar BKN, pembahasan lengkap TWK, TIU, dan TKP, serta pemeringkatan transparan. Luruskan niat, maksimalkan ikhtiar menuju ASN yang amanah dan berkah.";
   return [
-    { title: "Falah ASN — Ikhtiar Tryout & Simulasi CAT SKD CPNS" },
-    {
-      name: "description",
-      content:
-        "Persiapkan diri menghadapi SKD CPNS dengan tryout CAT sesuai standar BKN, pembahasan lengkap TWK, TIU, dan TKP, serta pemeringkatan transparan. Luruskan niat, maksimalkan ikhtiar menuju ASN yang amanah dan berkah.",
-    },
+    { title },
+    { name: "description", content: description },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "Falah ASN" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:image", content: "/og-image.png" },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: "Falah ASN — Simulasi CAT SKD CPNS" },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: description },
+    { name: "twitter:image", content: "/og-image.png" },
   ];
 }
 

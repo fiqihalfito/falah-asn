@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <pattern id="cg-fine" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#0E786E" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <pattern id="cg-major" width="100" height="100" patternUnits="userSpaceOnUse">
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#0E786E" stroke-opacity="0.14" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="#F7FAFB"/>
+
+  <!-- Header -->
+  <text x="72" y="76" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" letter-spacing="3" fill="#0E786E">SPESIFIKASI TEKNIS LOGO  ·  FALAH ASN</text>
+  <text x="72" y="118" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="36" font-weight="650" letter-spacing="-0.8" fill="#121E26">Konstruksi Geometris, Anatomi &amp; Zona Aman (Clear Space)</text>
+  <line x1="72" y1="146" x2="1528" y2="146" stroke="#DCE7EA" stroke-width="1.5"/>
+
+  <!-- Left Panel: Anatomy & Construction Grid -->
+  <rect x="72" y="182" width="680" height="646" rx="20" fill="#FFFFFF" stroke="#DCE7EA" stroke-width="1.5"/>
+  <rect x="96" y="242" width="632" height="500" rx="12" fill="url(#cg-fine)"/>
+  <rect x="96" y="242" width="632" height="500" rx="12" fill="url(#cg-major)"/>
+  <text x="104" y="220" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" letter-spacing="1.6" fill="#546572">01 · ANATOMI &amp; GRID KONSTRUKSI (64×64 UNIT)</text>
+
+  <!-- Large mark on grid -->
+  <g transform="translate(220, 300) scale(6.0)">
+    <!-- Outer bounding guide -->
+    <rect x="8" y="3.5" width="49.5" height="54.1" fill="none" stroke="#0E786E" stroke-opacity="0.35" stroke-width="0.25" stroke-dasharray="1 1"/>
+    <!-- Center axis -->
+    <line x1="29" y1="0" x2="29" y2="62" stroke="#2BB8A6" stroke-opacity="0.55" stroke-width="0.25" stroke-dasharray="1.2 0.8"/>
+    <!-- Star center guide -->
+    <circle cx="47.5" cy="13.5" r="10" fill="none" stroke="#DFAA44" stroke-opacity="0.65" stroke-width="0.25" stroke-dasharray="1 0.8"/>
+    <!-- Shield wall thickness indicator -->
+    
+    <defs>
+      <linearGradient id="cg-m-l" x1="8" y1="10" x2="28" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0E786E"/>
+        <stop offset="100%" stop-color="#095C54"/>
+      </linearGradient>
+      <linearGradient id="cg-m-r" x1="50" y1="23.8" x2="30" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#2BB8A6"/>
+        <stop offset="100%" stop-color="#0E786E"/>
+      </linearGradient>
+      <linearGradient id="cg-m-f" x1="20.5" y1="21.8" x2="38" y2="46.8" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#138479"/>
+        <stop offset="100%" stop-color="#0C6A61"/>
+      </linearGradient>
+    </defs>
+    <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="url(#cg-m-l)"/>
+    <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="url(#cg-m-r)"/>
+    <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="url(#cg-m-f)"/>
+    <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#DFAA44"/>
+  </g>
+
+  <!-- Anatomy Callouts -->
+  <!-- Callout 1: Bintang Falah -->
+  <line x1="556" y1="352" x2="620" y2="306" stroke="#DFAA44" stroke-width="1.5"/>
+  <circle cx="556" cy="352" r="4" fill="#DFAA44"/>
+  <text x="628" y="302" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="650" fill="#121E26">Bintang Falah</text>
+  <text x="628" y="320" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#546572">Keberkahan &amp; Lulus</text>
+
+  <!-- Callout 2: Perisai Amanah -->
+  <line x1="268" y1="450" x2="206" y2="450" stroke="#0E786E" stroke-width="1.5"/>
+  <circle cx="268" cy="450" r="4" fill="#0E786E"/>
+  <text x="198" y="445" text-anchor="end" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="650" fill="#121E26">Perisai</text>
+  <text x="198" y="463" text-anchor="end" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#546572">Integritas ASN</text>
+
+  <!-- Callout 3: Monogram F -->
+  <line x1="416" y1="498" x2="574" y2="498" stroke="#0E786E" stroke-width="1.5"/>
+  <circle cx="416" cy="498" r="4" fill="#0E786E"/>
+  <text x="582" y="494" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="650" fill="#121E26">Monogram F</text>
+  <text x="582" y="512" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#546572">Falah · Tebal 6.2u</text>
+
+  <!-- Callout 4: Celah Puncak -->
+  <line x1="394" y1="646" x2="540" y2="684" stroke="#2BB8A6" stroke-width="1.5"/>
+  <circle cx="394" cy="646" r="4" fill="#2BB8A6"/>
+  <text x="548" y="680" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="650" fill="#121E26">Celah Dinamis</text>
+  <text x="548" y="698" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#546572">Simetri &amp; Arah Naik</text>
+
+  <text x="104" y="786" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#546572">Ketebalan dinding perisai &amp; batang F seragam (6.2u) · Sumbu simetri perisai x=29u · Bintang di (47.5, 13.5)</text>
+
+  <!-- Right Panel Top: Clear Space (1x rule) -->
+  <rect x="784" y="182" width="744" height="330" rx="20" fill="#FFFFFF" stroke="#DCE7EA" stroke-width="1.5"/>
+  <text x="816" y="220" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" letter-spacing="1.6" fill="#546572">02 · ZONA AMAN (CLEAR SPACE = 1x = TINGGI BINTANG)</text>
+
+  <!-- Clear space box -->
+  <g transform="translate(888, 256)">
+    <!-- Outer clear space boundary (padding = 36px = 1x) -->
+    <rect x="0" y="0" width="536" height="184" fill="#0E786E" fill-opacity="0.04" stroke="#0E786E" stroke-width="1.2" stroke-dasharray="6 4"/>
+    <!-- Inner logo tight bounding box -->
+    <rect x="36" y="36" width="464" height="112" fill="#FFFFFF" stroke="#2BB8A6" stroke-width="1" stroke-dasharray="4 3"/>
+    <!-- Corner 1x square markers -->
+    <rect x="0" y="0" width="36" height="36" fill="#DFAA44" fill-opacity="0.22" stroke="#DFAA44" stroke-width="1"/>
+    <text x="18" y="23" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#9E6E14">1x</text>
+    <rect x="500" y="148" width="36" height="36" fill="#DFAA44" fill-opacity="0.22" stroke="#DFAA44" stroke-width="1"/>
+    <text x="518" y="171" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#9E6E14">1x</text>
+
+    <!-- Actual horizontal logo centered inside -->
+    <g transform="translate(50, 38) scale(1.38)">
+      <g transform="translate(0, 6) scale(1.12)">
+        
+    <defs>
+      <linearGradient id="cg-cs-l" x1="8" y1="10" x2="28" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0E786E"/>
+        <stop offset="100%" stop-color="#095C54"/>
+      </linearGradient>
+      <linearGradient id="cg-cs-r" x1="50" y1="23.8" x2="30" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#2BB8A6"/>
+        <stop offset="100%" stop-color="#0E786E"/>
+      </linearGradient>
+      <linearGradient id="cg-cs-f" x1="20.5" y1="21.8" x2="38" y2="46.8" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#138479"/>
+        <stop offset="100%" stop-color="#0C6A61"/>
+      </linearGradient>
+    </defs>
+    <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="url(#cg-cs-l)"/>
+    <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="url(#cg-cs-r)"/>
+    <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="url(#cg-cs-f)"/>
+    <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#DFAA44"/>
+      </g>
+      <text x="84" y="48" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="650" letter-spacing="-1.0" fill="#121E26">Falah ASN</text>
+      <text x="86" y="68" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.6" font-weight="500" letter-spacing="3.4" fill="#546572">SIMULASI CAT CPNS</text>
+    </g>
+  </g>
+  <text x="816" y="484" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#546572">Jangan letakkan teks, garis, atau elemen visual lain di dalam area putus-putus selebar minimal 1x.</text>
+
+  <!-- Right Panel Bottom: Minimum Sizes & Color Chips -->
+  <rect x="784" y="536" width="744" height="292" rx="20" fill="#FFFFFF" stroke="#DCE7EA" stroke-width="1.5"/>
+  <text x="816" y="574" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" letter-spacing="1.6" fill="#546572">03 · UKURAN MINIMUM &amp; PALET WARNA RESMI</text>
+
+  <!-- Minimum sizes -->
+  <g transform="translate(816, 606)">
+    <!-- Lockup min 120px -->
+    <g transform="translate(0, 6) scale(0.45)">
+      
+    <defs>
+      <linearGradient id="cg-min1-l" x1="8" y1="10" x2="28" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0E786E"/>
+        <stop offset="100%" stop-color="#095C54"/>
+      </linearGradient>
+      <linearGradient id="cg-min1-r" x1="50" y1="23.8" x2="30" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#2BB8A6"/>
+        <stop offset="100%" stop-color="#0E786E"/>
+      </linearGradient>
+      <linearGradient id="cg-min1-f" x1="20.5" y1="21.8" x2="38" y2="46.8" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#138479"/>
+        <stop offset="100%" stop-color="#0C6A61"/>
+      </linearGradient>
+    </defs>
+    <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="url(#cg-min1-l)"/>
+    <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="url(#cg-min1-r)"/>
+    <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="url(#cg-min1-f)"/>
+    <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#DFAA44"/>
+    </g>
+    <text x="34" y="24" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="650" letter-spacing="-0.4" fill="#121E26">Falah ASN</text>
+    <text x="35" y="34" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="5.2" font-weight="500" letter-spacing="1.4" fill="#546572">SIMULASI CAT CPNS</text>
+    <line x1="2" y1="48" x2="122" y2="48" stroke="#546572" stroke-width="1"/>
+    <text x="62" y="65" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#121E26">Min. 120px (32mm)</text>
+    <text x="62" y="81" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#546572">Lockup Horizontal</text>
+
+    <!-- Mark min 24px -->
+    <g transform="translate(200, 10) scale(0.42)">
+      
+    <defs>
+      <linearGradient id="cg-min2-l" x1="8" y1="10" x2="28" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0E786E"/>
+        <stop offset="100%" stop-color="#095C54"/>
+      </linearGradient>
+      <linearGradient id="cg-min2-r" x1="50" y1="23.8" x2="30" y2="57.6" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#2BB8A6"/>
+        <stop offset="100%" stop-color="#0E786E"/>
+      </linearGradient>
+      <linearGradient id="cg-min2-f" x1="20.5" y1="21.8" x2="38" y2="46.8" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#138479"/>
+        <stop offset="100%" stop-color="#0C6A61"/>
+      </linearGradient>
+    </defs>
+    <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="url(#cg-min2-l)"/>
+    <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="url(#cg-min2-r)"/>
+    <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="url(#cg-min2-f)"/>
+    <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#DFAA44"/>
+    </g>
+    <line x1="196" y1="48" x2="232" y2="48" stroke="#546572" stroke-width="1"/>
+    <text x="214" y="65" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#121E26">Min. 20px</text>
+    <text x="214" y="81" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#546572">Logomark</text>
+
+    <!-- Favicon 16px -->
+    <g transform="translate(310, 14)">
+      <rect width="24" height="24" rx="5.5" fill="#0E786E"/>
+      <g transform="translate(3.5, 3.6) scale(0.26)">
+        
+    <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="#FFFFFF"/>
+    <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="#FFFFFF" fill-opacity="0.93"/>
+    <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="#FFFFFF"/>
+    <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#E7BA5E"/>
+      </g>
+    </g>
+    <line x1="306" y1="48" x2="338" y2="48" stroke="#546572" stroke-width="1"/>
+    <text x="322" y="65" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#121E26">16–32px</text>
+    <text x="322" y="81" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#546572">Favicon Badge</text>
+  </g>
+
+  <!-- Color Swatches Row -->
+  <g transform="translate(816, 712)">
+    <rect width="128" height="84" rx="12" fill="#0E786E"/>
+    <text x="14" y="54" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="650" fill="#FFFFFF">Civic Teal</text>
+    <text x="14" y="71" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#D4F0EC">#0E786E</text>
+
+    <rect x="138" width="128" height="84" rx="12" fill="#2BB8A6"/>
+    <text x="152" y="54" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="650" fill="#121E26">Luminous Teal</text>
+    <text x="152" y="71" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#0A3B36">#2BB8A6</text>
+
+    <rect x="276" width="128" height="84" rx="12" fill="#DFAA44"/>
+    <text x="290" y="54" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="650" fill="#121E26">Falah Gold</text>
+    <text x="290" y="71" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#4A3306">#DFAA44</text>
+
+    <rect x="414" width="128" height="84" rx="12" fill="#121E26"/>
+    <text x="428" y="54" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="650" fill="#FFFFFF">Deep Slate</text>
+    <text x="428" y="71" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#9BB0BD">#121E26</text>
+
+    <rect x="552" width="128" height="84" rx="12" fill="#F7FAFB" stroke="#DCE7EA" stroke-width="1.5"/>
+    <text x="566" y="54" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="650" fill="#121E26">Calm White</text>
+    <text x="566" y="71" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#546572">#F7FAFB</text>
+  </g>
+</svg>

@@ -1,6 +1,5 @@
 import { Link, Form, useLocation } from "react-router";
 import { useState } from "react";
-import { cn } from "cn";
 import type { SafeUser } from "~/lib/session.server";
 import { Button } from "~/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
@@ -14,11 +13,11 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "~/components/ui/sheet";
+import { BrandLogo, BrandMark } from "./brand-logo";
 import { ThemeMenuToggle } from "./theme-toggle";
 import {
   BookOpenCheckIcon,
   ClipboardListIcon,
-  GraduationCapIcon,
   HistoryIcon,
   LayoutDashboardIcon,
   LogOutIcon,
@@ -26,30 +25,14 @@ import {
   ShieldCheckIcon,
 } from "lucide-react";
 
+export { BrandLogo, BrandMark };
+
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
   { to: "/tryouts", label: "Tryout SKD", icon: ClipboardListIcon },
   { to: "/practice", label: "Latihan Topik", icon: BookOpenCheckIcon },
   { to: "/history", label: "Riwayat", icon: HistoryIcon },
 ];
-
-export function BrandLogo({ className }: { className?: string }) {
-  return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-        <GraduationCapIcon className="size-4.5" />
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="text-sm font-semibold tracking-tight text-foreground">
-          Falah ASN
-        </span>
-        <span className="text-[11px] font-medium text-muted-foreground">
-          Simulasi CAT CPNS
-        </span>
-      </span>
-    </span>
-  );
-}
 
 function getInitials(name: string) {
   return name
