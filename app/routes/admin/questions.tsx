@@ -7,7 +7,7 @@ import { DIFFICULTY_LABELS, type QuestionCategory } from "~/lib/cpns-rules";
 import { MathContent } from "~/components/math-content";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Card, CardContent, CardHeader } from "~/components/ui/card";
 import {
   Empty,
   EmptyContent,
@@ -25,12 +25,13 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import {
   DatabaseIcon,
-  FileUpIcon,
+  DownloadIcon,
   PencilIcon,
-  PlusIcon,
   SearchIcon,
+  SparklesIcon,
   Trash2Icon,
 } from "lucide-react";
 
@@ -107,6 +108,14 @@ export default function AdminQuestionsPage({ loaderData }: Route.ComponentProps)
     setSearchParams(params);
   };
 
+  const buildExportHref = (format: "json" | "csv") => {
+    const params = new URLSearchParams();
+    params.set("format", format);
+    if (category !== "ALL") params.set("category", category);
+    if (q) params.set("q", q);
+    return `/admin/questions/export?${params.toString()}`;
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -119,36 +128,50 @@ export default function AdminQuestionsPage({ loaderData }: Route.ComponentProps)
         <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
+            render={<a href={buildExportHref("json")} download />}
+            nativeButton={false}
+          >
+            <DownloadIcon data-icon="inline-start" />
+            Ekspor JSON
+          </Button>
+          <Button
+            variant="outline"
+            render={<a href={buildExportHref("csv")} download />}
+            nativeButton={false}
+          >
+            <DownloadIcon data-icon="inline-start" />
+            Ekspor CSV
+          </Button>
+          <Button
             render={<Link to="/admin/questions/import" />}
             nativeButton={false}
           >
-            <FileUpIcon data-icon="inline-start" />
-            Impor CSV / JSON
-          </Button>
-          <Button
-            render={<Link to="/admin/questions/new" />}
-            nativeButton={false}
-          >
-            <PlusIcon data-icon="inline-start" />
-            Tambah Soal
+            <SparklesIcon data-icon="inline-start" />
+            Impor &amp; Review AI
           </Button>
         </div>
       </div>
 
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-1.5">
+          <ToggleGroup
+            value={[category]}
+            onValueChange={(v) => v[0] && updateCategory(v[0])}
+            variant="outline"
+            size="sm"
+            spacing={1}
+            aria-label="Filter kategori soal"
+          >
             {(["ALL", "TWK", "TIU", "TKP"] as const).map((cat) => (
-              <Button
+              <ToggleGroupItem
                 key={cat}
-                size="sm"
-                variant={category === cat ? "default" : "outline"}
-                onClick={() => updateCategory(cat)}
+                value={cat}
+                className="aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground hover:aria-pressed:bg-primary/90"
               >
                 {cat === "ALL" ? "Semua" : cat}
-              </Button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
 
           <Form method="get" className="sm:w-72">
             {category !== "ALL" && (
@@ -175,12 +198,13 @@ export default function AdminQuestionsPage({ loaderData }: Route.ComponentProps)
                 </EmptyMedia>
                 <EmptyTitle>Belum Ada Soal</EmptyTitle>
                 <EmptyDescription>
-                  Tambahkan soal secara manual atau impor file CSV/JSON sekaligus.
+                  Impor soal dari output AI (JSON/CSV), tinjau hasilnya, lalu simpan ke Bank Soal.
                 </EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
-                <Button render={<Link to="/admin/questions/new" />} nativeButton={false}>
-                  Tambah Soal Pertama
+                <Button render={<Link to="/admin/questions/import" />} nativeButton={false}>
+                  <SparklesIcon data-icon="inline-start" />
+                  Impor &amp; Review AI
                 </Button>
               </EmptyContent>
             </Empty>

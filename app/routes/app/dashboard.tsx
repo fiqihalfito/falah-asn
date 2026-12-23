@@ -6,6 +6,7 @@ import { userContext } from "~/context.server";
 import { db } from "~/db";
 import { examAttempts, examPackages, packageQuestions } from "~/db/schema";
 import {
+  formatDateTimeId,
   formatDurationId,
   formatMinutesLabel,
   formatRelativeRemainingId,
@@ -40,6 +41,7 @@ import {
   AwardIcon,
   BookOpenCheckIcon,
   CalendarClockIcon,
+  CalendarIcon,
   ClipboardListIcon,
   PlayCircleIcon,
   TargetIcon,
@@ -295,41 +297,67 @@ export default function DashboardPage({ loaderData }: Route.ComponentProps) {
           ) : (
             <div className="flex flex-col gap-4">
               {packages.map((pkg) => {
+                const nowMs = nowDate.getTime();
+                const fromMs = pkg.availableFrom
+                  ? new Date(pkg.availableFrom).getTime()
+                  : null;
                 const untilMs = pkg.availableUntil
                   ? new Date(pkg.availableUntil).getTime()
                   : null;
+                const isUpcoming = fromMs !== null && nowMs < fromMs;
+                const isEnded = untilMs !== null && nowMs >= untilMs;
                 const remainingMins = untilMs
-                  ? Math.floor((untilMs - nowDate.getTime()) / 60000)
+                  ? Math.floor((untilMs - nowMs) / 60000)
                   : null;
                 const isNearEnd =
-                  remainingMins !== null && remainingMins > 0 && remainingMins < pkg.durationMinutes;
-                const isEnded = remainingMins !== null && remainingMins <= 0;
+                  !isUpcoming &&
+                  !isEnded &&
+                  remainingMins !== null &&
+                  remainingMins < pkg.durationMinutes;
+
+                const statusBadge = pkg.attemptStatus === "in_progress"
+                  ? { label: "Sedang Dikerjakan", variant: "default" as const }
+                  : pkg.attemptStatus
+                    ? { label: "Selesai", variant: "default" as const }
+                    : isEnded
+                      ? { label: "Berakhir", variant: "destructive" as const }
+                      : isUpcoming
+                        ? { label: "Akan Datang", variant: "outline" as const }
+                        : { label: "Terbuka", variant: "secondary" as const };
 
                 return (
                   <Card key={pkg.id}>
-                    <CardHeader>
+                    <CardHeader className="pb-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant={pkg.attemptStatus ? "default" : "secondary"}>
-                            {pkg.attemptStatus === "in_progress"
-                              ? "Sedang Dikerjakan"
-                              : pkg.attemptStatus
-                                ? "Selesai"
-                                : "Terbuka"}
+                          <Badge variant={statusBadge.variant}>
+                            {statusBadge.label}
                           </Badge>
                           {isNearEnd && !pkg.attemptStatus && (
                             <Badge variant="outline" className="border-warning text-warning-ink bg-warning/20">
                               Sisa periode &lt; durasi
                             </Badge>
                           )}
-                          {isEnded && !pkg.attemptStatus && (
-                            <Badge variant="destructive">Berakhir</Badge>
-                          )}
                         </div>
-                        {pkg.availableUntil && !isEnded && (
+                        {isUpcoming && pkg.availableFrom ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
+                            <CalendarClockIcon className="size-3.5 text-muted-foreground" />
+                            Dibuka {formatRelativeRemainingId(pkg.availableFrom, nowDate)}
+                          </span>
+                        ) : !isEnded && pkg.availableUntil ? (
                           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                             <CalendarClockIcon className="size-3.5" />
-                            {formatRelativeRemainingId(pkg.availableUntil, nowDate)}
+                            Tutup {formatRelativeRemainingId(pkg.availableUntil, nowDate)}
+                          </span>
+                        ) : isEnded ? (
+                          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                            <CalendarClockIcon className="size-3.5" />
+                            Periode selesai
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                            <CalendarClockIcon className="size-3.5" />
+                            Jadwal fleksibel
                           </span>
                         )}
                       </div>
@@ -338,6 +366,43 @@ export default function DashboardPage({ loaderData }: Route.ComponentProps) {
                         {pkg.description}
                       </CardDescription>
                     </CardHeader>
+                    <CardContent className="pb-4">
+                      {pkg.availableFrom || pkg.availableUntil ? (
+                        <div className="grid grid-cols-1 gap-2 rounded-lg border bg-muted/40 px-3 py-2.5 text-xs sm:grid-cols-2">
+                          <div className="flex items-start gap-2">
+                            <CalendarIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+                            <div className="flex flex-col gap-0.5">
+                              <span className="text-[11px] text-muted-foreground">
+                                Dibuka
+                              </span>
+                              <span className="font-medium tabular-nums text-foreground">
+                                {pkg.availableFrom
+                                  ? formatDateTimeId(pkg.availableFrom)
+                                  : "Langsung tersedia"}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex items-start gap-2">
+                            <CalendarClockIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+                            <div className="flex flex-col gap-0.5">
+                              <span className="text-[11px] text-muted-foreground">
+                                Ditutup
+                              </span>
+                              <span className="font-medium tabular-nums text-foreground">
+                                {pkg.availableUntil
+                                  ? formatDateTimeId(pkg.availableUntil)
+                                  : "Tanpa batas akhir"}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                          <CalendarIcon className="size-3.5 shrink-0" />
+                          <span>Jadwal fleksibel — dapat dikerjakan kapan saja.</span>
+                        </div>
+                      )}
+                    </CardContent>
                     <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                       <span className="text-xs text-muted-foreground">
                         {pkg.questionCount} soal · {formatMinutesLabel(pkg.durationMinutes)}

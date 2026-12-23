@@ -593,9 +593,9 @@ async function seed() {
     {
       id: "seed-pkg-batch-1",
       slug: "tryout-skd-batch-1-demo",
-      title: "Tryout SKD CPNS Batch 1 (Mini Demo)",
+      title: "Tryout SKD CPNS Batch 1",
       description:
-        "Simulasi mini standar CAT BKN berisi 24 soal pilihan lengkap: TWK, TIU Numerik (LaTeX), TIU Figural (SVG), dan TKP skala 1–5. Gunakan paket ini untuk merasakan pengalaman ujian penuh dan bersaing di leaderboard.",
+        "Simulasi standar CAT BKN berisi 24 soal pilihan lengkap: TWK, TIU (Verbal, Numerik, dan Figural), serta TKP skala 1–5. Uji kesiapanmu, evaluasi hasil per subtes, dan ukur posisimu di papan peringkat.",
       mode: "tryout_skd" as const,
       status: "published" as const,
       durationMinutes: 30,
@@ -614,9 +614,9 @@ async function seed() {
     {
       id: "seed-pkg-batch-2",
       slug: "tryout-skd-uji-mepet-periode",
-      title: "Tryout SKD Uji Batas Akhir Periode",
+      title: "Tryout SKD CPNS Batch 2 — Persiapan Akhir",
       description:
-        "Paket contoh dengan sisa periode kurang dari durasi normal (100 menit) untuk menguji fitur peringatan & pemotongan otomatis waktu (hard cutoff).",
+        "Latihan simulasi SKD CPNS untuk mengasah kecepatan dan ketenangan menjawab soal sebelum periode tryout ditutup. Manfaatkan sisa waktu yang ada untuk ikhtiar terbaikmu.",
       mode: "tryout_skd" as const,
       status: "published" as const,
       durationMinutes: 100,
@@ -638,7 +638,13 @@ async function seed() {
     await db
       .insert(examPackages)
       .values({ ...pkg, createdById: adminUser?.id ?? null })
-      .onConflictDoNothing({ target: examPackages.slug });
+      .onConflictDoUpdate({
+        target: examPackages.slug,
+        set: {
+          title: pkg.title,
+          description: pkg.description,
+        },
+      });
 
     const [savedPkg] = await db
       .select()

@@ -33,14 +33,13 @@ export default [
     layout("routes/admin/layout.tsx", [
       index("routes/admin/index.tsx"),
       route("questions", "routes/admin/questions.tsx"),
-      route("questions/new", "routes/admin/question-editor.tsx", {
-        id: "admin-question-new",
-      }),
+      route("questions/export", "routes/admin/question-export.ts"),
       route("questions/:id/edit", "routes/admin/question-editor.tsx", {
         id: "admin-question-edit",
       }),
       route("questions/import", "routes/admin/question-import.tsx"),
       route("packages", "routes/admin/packages.tsx"),
+      route("packages/questions-api", "routes/admin/package-questions-api.ts"),
       route("packages/new", "routes/admin/package-editor.tsx", {
         id: "admin-package-new",
       }),

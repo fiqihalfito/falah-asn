@@ -1,11 +1,37 @@
-import { useState } from "react";
-import { data, Form, Link, redirect, useNavigation } from "react-router";
-import { asc, eq } from "drizzle-orm";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  data,
+  Form,
+  Link,
+  redirect,
+  useFetcher,
+  useNavigation,
+  type ShouldRevalidateFunctionArgs,
+} from "react-router";
+import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
 import type { Route } from "./+types/package-editor";
+import type {
+  AutoPickApiResponse,
+  QuestionSearchResponse,
+  QuestionSummary,
+} from "./package-questions-api";
 import { userContext } from "~/context.server";
 import { db } from "~/db";
 import { examPackages, packageQuestions, questions } from "~/db/schema";
-import { CPNS_DEFAULTS, type PackageStatus, type RevealPolicy } from "~/lib/cpns-rules";
+import {
+  CPNS_DEFAULTS,
+  CPNS_SUBTOPICS,
+  DIFFICULTY_LABELS,
+  QUESTION_CATEGORIES,
+  SKD_QUOTAS,
+  sortQuestionIdsByCategory,
+  validateSkdPackageComposition,
+  type AutoPickSkdResult,
+  type DifficultyPreference,
+  type PackageStatus,
+  type QuestionCategory,
+  type RevealPolicy,
+} from "~/lib/cpns-rules";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -17,8 +43,17 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
+import { Progress } from "~/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -30,12 +65,39 @@ import {
 import { Spinner } from "~/components/ui/spinner";
 import { Switch } from "~/components/ui/switch";
 import { Textarea } from "~/components/ui/textarea";
-import { AlertCircleIcon, ArrowLeftIcon, SaveIcon } from "lucide-react";
+import {
+  AlertCircleIcon,
+  AlertTriangleIcon,
+  ArrowLeftIcon,
+  CheckCircle2Icon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
+  InfoIcon,
+  RefreshCwIcon,
+  RotateCcwIcon,
+  SaveIcon,
+  SearchIcon,
+  SparklesIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
 
 export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
   return [
     { title: `${loaderData?.existing ? "Edit Paket" : "Buat Paket"} — Admin Falah ASN` },
   ];
+}
+
+export function shouldRevalidate({
+  formAction,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  if (formAction?.includes("/admin/packages/questions-api")) {
+    return false;
+  }
+  return defaultShouldRevalidate;
 }
 
 function toLocalDatetimeInput(date: Date | null): string {
@@ -45,7 +107,38 @@ function toLocalDatetimeInput(date: Date | null): string {
 }
 
 export async function loader({ params }: Route.LoaderArgs) {
-  const allQuestions = await db
+  const stockRows = await db
+    .select({
+      category: questions.category,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(questions)
+    .where(eq(questions.isActive, true))
+    .groupBy(questions.category);
+
+  const stockCounts: Record<QuestionCategory, number> = {
+    TWK: 0,
+    TIU: 0,
+    TKP: 0,
+  };
+  for (const row of stockRows) {
+    stockCounts[row.category] = row.count;
+  }
+  const totalActiveQuestions = stockCounts.TWK + stockCounts.TIU + stockCounts.TKP;
+
+  if (!params.id) {
+    return {
+      existing: null,
+      selectedQuestions: [] as QuestionSummary[],
+      stockCounts,
+      totalActiveQuestions,
+    };
+  }
+
+  const existing = await db.query.examPackages.findFirst({ where: { id: params.id } });
+  if (!existing) throw data("Paket tidak ditemukan.", { status: 404 });
+
+  const selectedRows = await db
     .select({
       id: questions.id,
       category: questions.category,
@@ -53,26 +146,37 @@ export async function loader({ params }: Route.LoaderArgs) {
       difficulty: questions.difficulty,
       stem: questions.stem,
     })
-    .from(questions)
-    .where(eq(questions.isActive, true))
-    .orderBy(asc(questions.category), asc(questions.subtopic));
+    .from(packageQuestions)
+    .innerJoin(questions, eq(packageQuestions.questionId, questions.id))
+    .where(and(eq(packageQuestions.packageId, existing.id), eq(questions.isActive, true)))
+    .orderBy(asc(packageQuestions.position));
 
-  if (!params.id) {
-    return {
-      existing: null,
-      selectedIds: [] as string[],
-      allQuestions,
-    };
+  const usageMap = new Map<string, number>();
+  if (selectedRows.length > 0) {
+    const selectedIds = selectedRows.map((r) => r.id);
+    const usageRows = await db
+      .select({
+        questionId: packageQuestions.questionId,
+        usageCount: sql<number>`count(*)::int`,
+      })
+      .from(packageQuestions)
+      .where(
+        and(
+          inArray(packageQuestions.questionId, selectedIds),
+          ne(packageQuestions.packageId, existing.id),
+        ),
+      )
+      .groupBy(packageQuestions.questionId);
+
+    for (const row of usageRows) {
+      usageMap.set(row.questionId, row.usageCount);
+    }
   }
 
-  const existing = await db.query.examPackages.findFirst({ where: { id: params.id } });
-  if (!existing) throw data("Paket tidak ditemukan.", { status: 404 });
-
-  const links = await db
-    .select({ questionId: packageQuestions.questionId })
-    .from(packageQuestions)
-    .where(eq(packageQuestions.packageId, existing.id))
-    .orderBy(asc(packageQuestions.position));
+  const selectedQuestions: QuestionSummary[] = selectedRows.map((r) => ({
+    ...r,
+    otherPackageCount: usageMap.get(r.id) ?? 0,
+  }));
 
   return {
     existing: {
@@ -80,8 +184,9 @@ export async function loader({ params }: Route.LoaderArgs) {
       availableFromInput: toLocalDatetimeInput(existing.availableFrom),
       availableUntilInput: toLocalDatetimeInput(existing.availableUntil),
     },
-    selectedIds: links.map((l) => l.questionId),
-    allQuestions,
+    selectedQuestions,
+    stockCounts,
+    totalActiveQuestions,
   };
 }
 
@@ -118,6 +223,7 @@ export async function action({ params, request, context }: Route.ActionArgs) {
     .getAll("questionIds")
     .map((v) => String(v))
     .filter(Boolean);
+  const uniqueSelectedIds = Array.from(new Set(selectedIds));
 
   if (!title || !slug) {
     return data({ error: "Judul dan slug paket wajib diisi." }, { status: 400 });
@@ -128,6 +234,28 @@ export async function action({ params, request, context }: Route.ActionArgs) {
       { status: 400 },
     );
   }
+
+  const counts: Record<QuestionCategory, number> = { TWK: 0, TIU: 0, TKP: 0 };
+  const questionById = new Map<string, { category: QuestionCategory }>();
+
+  if (uniqueSelectedIds.length > 0) {
+    const dbQuestions = await db
+      .select({ id: questions.id, category: questions.category })
+      .from(questions)
+      .where(and(inArray(questions.id, uniqueSelectedIds), eq(questions.isActive, true)));
+
+    for (const row of dbQuestions) {
+      questionById.set(row.id, { category: row.category });
+      counts[row.category]++;
+    }
+  }
+
+  const validation = validateSkdPackageComposition(counts, status);
+  if (!validation.valid) {
+    return data({ error: validation.message }, { status: 400 });
+  }
+
+  const orderedQuestionIds = sortQuestionIdsByCategory(uniqueSelectedIds, questionById);
 
   const values = {
     slug,
@@ -162,9 +290,9 @@ export async function action({ params, request, context }: Route.ActionArgs) {
 
   await db.transaction(async (tx) => {
     await tx.delete(packageQuestions).where(eq(packageQuestions.packageId, packageId!));
-    if (selectedIds.length > 0) {
+    if (orderedQuestionIds.length > 0) {
       await tx.insert(packageQuestions).values(
-        selectedIds.map((qid, idx) => ({
+        orderedQuestionIds.map((qid, idx) => ({
           packageId: packageId!,
           questionId: qid,
           position: idx + 1,
@@ -180,9 +308,17 @@ export default function PackageEditorPage({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { existing, selectedIds: initialSelected, allQuestions } = loaderData;
+  const {
+    existing,
+    selectedQuestions: initialSelectedQuestions,
+    stockCounts,
+    totalActiveQuestions,
+  } = loaderData;
   const navigation = useNavigation();
   const isSaving = navigation.state === "submitting";
+  const autoPickFetcher = useFetcher<AutoPickApiResponse>();
+  const isAutoPicking = autoPickFetcher.state !== "idle";
+  const lastAppliedAutoPickRef = useRef<AutoPickApiResponse | undefined>(undefined);
 
   const [status, setStatus] = useState<PackageStatus>(existing?.status ?? "published");
   const [revealPolicy, setRevealPolicy] = useState<RevealPolicy>(
@@ -198,22 +334,146 @@ export default function PackageEditorPage({
   const [enableAntiCheat, setEnableAntiCheat] = useState(
     existing?.enableAntiCheat ?? true,
   );
-  const [picked, setPicked] = useState<Set<string>>(() => new Set(initialSelected));
+  const [selectedQuestions, setSelectedQuestions] = useState<QuestionSummary[]>(
+    initialSelectedQuestions,
+  );
 
-  const togglePick = (id: string) => {
-    setPicked((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
+  // Auto-builder preferences & feedback
+  const [avoidUsed, setAvoidUsed] = useState(true);
+  const [difficultyPref, setDifficultyPref] = useState<DifficultyPreference>("balanced");
+  const [lastAutoPick, setLastAutoPick] = useState<AutoPickSkdResult | null>(null);
+  const [autoPickError, setAutoPickError] = useState<string | null>(null);
+
+  // Selected list collapse (hidden by default) & filter
+  const [showSelectedList, setShowSelectedList] = useState(false);
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<"ALL" | QuestionCategory>(
+    "ALL",
+  );
+
+  // On-demand Bank Soal picker dialog
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  useEffect(() => {
+    if (autoPickFetcher.state !== "idle") return;
+    const payload = autoPickFetcher.data;
+    if (!payload || payload === lastAppliedAutoPickRef.current) return;
+    lastAppliedAutoPickRef.current = payload;
+
+    if (payload.ok) {
+      setSelectedQuestions(payload.selectedQuestions);
+      setLastAutoPick(payload.result);
+      setAutoPickError(null);
+    } else {
+      setAutoPickError(payload.error);
+    }
+  }, [autoPickFetcher.state, autoPickFetcher.data]);
+
+  const selectedMap = useMemo(
+    () => new Map(selectedQuestions.map((q) => [q.id, q])),
+    [selectedQuestions],
+  );
+
+  const pickedIds = useMemo(
+    () => new Set(selectedQuestions.map((q) => q.id)),
+    [selectedQuestions],
+  );
+
+  const pickedCounts = useMemo<Record<QuestionCategory, number>>(() => {
+    const counts: Record<QuestionCategory, number> = { TWK: 0, TIU: 0, TKP: 0 };
+    for (const q of selectedQuestions) {
+      counts[q.category]++;
+    }
+    return counts;
+  }, [selectedQuestions]);
+
+  const orderedPickedIds = useMemo(
+    () => sortQuestionIdsByCategory(pickedIds, selectedMap),
+    [pickedIds, selectedMap],
+  );
+
+  const orderedSelectedQuestions = useMemo(
+    () =>
+      orderedPickedIds
+        .map((id) => selectedMap.get(id))
+        .filter((q): q is QuestionSummary => Boolean(q)),
+    [orderedPickedIds, selectedMap],
+  );
+
+  const visibleSelectedQuestions = useMemo(() => {
+    if (selectedCategoryFilter === "ALL") return orderedSelectedQuestions;
+    return orderedSelectedQuestions.filter((q) => q.category === selectedCategoryFilter);
+  }, [orderedSelectedQuestions, selectedCategoryFilter]);
+
+  const isExactSkd =
+    pickedCounts.TWK === SKD_QUOTAS.TWK &&
+    pickedCounts.TIU === SKD_QUOTAS.TIU &&
+    pickedCounts.TKP === SKD_QUOTAS.TKP;
+
+  const compositionValidation = validateSkdPackageComposition(pickedCounts, status);
+
+  const togglePick = (target: QuestionSummary) => {
+    setSelectedQuestions((prev) => {
+      if (prev.some((q) => q.id === target.id)) {
+        return prev.filter((q) => q.id !== target.id);
+      }
+      const currentCategoryCount = prev.filter((q) => q.category === target.category).length;
+      if (currentCategoryCount >= SKD_QUOTAS[target.category]) {
+        return prev;
+      }
+      return [...prev, target];
     });
   };
 
-  const pickedCounts = {
-    TWK: allQuestions.filter((q) => q.category === "TWK" && picked.has(q.id)).length,
-    TIU: allQuestions.filter((q) => q.category === "TIU" && picked.has(q.id)).length,
-    TKP: allQuestions.filter((q) => q.category === "TKP" && picked.has(q.id)).length,
+  const removeQuestion = (id: string) => {
+    setSelectedQuestions((prev) => prev.filter((q) => q.id !== id));
   };
+
+  const submitAutoPick = (
+    mode: "all" | "fill_missing" | "fill_category" | "regenerate_category",
+    category?: QuestionCategory,
+  ) => {
+    setAutoPickError(null);
+    const formData = new FormData();
+    formData.set("mode", mode);
+    if (category) formData.set("category", category);
+    if (existing?.id) formData.set("packageId", existing.id);
+    formData.set("avoidUsed", String(avoidUsed));
+    formData.set("difficultyPref", difficultyPref);
+    formData.set("existingSelectedIds", JSON.stringify(orderedPickedIds));
+
+    autoPickFetcher.submit(formData, {
+      method: "post",
+      action: "/admin/packages/questions-api",
+    });
+  };
+
+  const handleAutoBuildAll = () => submitAutoPick("all");
+  const handleFillMissingAll = () => submitAutoPick("fill_missing");
+  const handleFillCategory = (cat: QuestionCategory) => submitAutoPick("fill_category", cat);
+  const handleRegenerateCategory = (cat: QuestionCategory) =>
+    submitAutoPick("regenerate_category", cat);
+
+  const handleResetCategory = (cat: QuestionCategory) => {
+    setSelectedQuestions((prev) => prev.filter((q) => q.category !== cat));
+    setLastAutoPick(null);
+    setAutoPickError(null);
+  };
+
+  const handleClearAll = () => {
+    setSelectedQuestions([]);
+    setLastAutoPick(null);
+    setAutoPickError(null);
+  };
+
+  const shortfallEntries = useMemo(() => {
+    if (!lastAutoPick) return [];
+    return QUESTION_CATEGORIES.filter(
+      (cat) => (lastAutoPick.shortfalls[cat] ?? 0) > 0,
+    ).map(
+      (cat) =>
+        `${cat} kurang ${lastAutoPick.shortfalls[cat]} soal (stok ${stockCounts[cat]}/${SKD_QUOTAS[cat]})`,
+    );
+  }, [lastAutoPick, stockCounts]);
 
   const statusItems = [
     { label: "Draft", value: "draft" },
@@ -223,6 +483,12 @@ export default function PackageEditorPage({
   const revealItems = [
     { label: "Langsung setelah peserta submit", value: "after_submit" },
     { label: "Setelah periode tryout berakhir", value: "after_period_end" },
+  ];
+  const difficultyItems = [
+    { label: "Campur / Merata", value: "balanced" },
+    { label: "Prioritas Mudah", value: "mudah" },
+    { label: "Prioritas Sedang", value: "sedang" },
+    { label: "Prioritas Sulit", value: "sulit" },
   ];
 
   return (
@@ -243,7 +509,7 @@ export default function PackageEditorPage({
           {existing ? "Edit Paket Tryout" : "Buat Paket Tryout Baru"}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Konfigurasi periode, passing grade dinamis sesuai KepmenPANRB, kebijakan pembahasan, dan pemilihan soal.
+          Konfigurasi periode, passing grade dinamis sesuai KepmenPANRB, kebijakan pembahasan, dan penyusunan soal otomatis standar SKD (30 TWK · 35 TIU · 45 TKP).
         </p>
       </div>
 
@@ -262,7 +528,7 @@ export default function PackageEditorPage({
         <input type="hidden" name="shuffleQuestions" value={String(shuffleQuestions)} />
         <input type="hidden" name="shuffleOptions" value={String(shuffleOptions)} />
         <input type="hidden" name="enableAntiCheat" value={String(enableAntiCheat)} />
-        {Array.from(picked).map((id) => (
+        {orderedPickedIds.map((id) => (
           <input key={id} type="hidden" name="questionIds" value={id} />
         ))}
 
@@ -469,60 +735,321 @@ export default function PackageEditorPage({
           </Card>
         </div>
 
-        {/* Right: Question Picker */}
+        {/* Right: Auto-Builder & Question Picker */}
         <div className="flex flex-col gap-4 xl:col-span-6">
           <Card className="flex flex-col">
-            <CardHeader>
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardHeader className="gap-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <CardTitle className="text-base">
-                    Pilih Soal Paket ({picked.size} dipilih)
+                    Penyusunan Soal Standar SKD ({selectedQuestions.length}/{CPNS_DEFAULTS.totalQuestions})
                   </CardTitle>
                   <CardDescription>
-                    TWK {pickedCounts.TWK} · TIU {pickedCounts.TIU} · TKP {pickedCounts.TKP}
+                    Batas resmi: TWK {SKD_QUOTAS.TWK} · TIU {SKD_QUOTAS.TIU} · TKP {SKD_QUOTAS.TKP} (urutan tersimpan otomatis TWK → TIU → TKP)
                   </CardDescription>
                 </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    setPicked(
-                      picked.size === allQuestions.length
-                        ? new Set()
-                        : new Set(allQuestions.map((q) => q.id)),
-                    )
-                  }
-                >
-                  {picked.size === allQuestions.length ? "Kosongkan" : "Pilih Semua"}
-                </Button>
+                <Badge variant={isExactSkd ? "default" : "secondary"}>
+                  {isExactSkd ? (
+                    <>
+                      <CheckCircle2Icon data-icon="inline-start" />
+                      Sesuai Standar SKD
+                    </>
+                  ) : (
+                    `Kurang ${Math.max(0, CPNS_DEFAULTS.totalQuestions - selectedQuestions.length)} soal`
+                  )}
+                </Badge>
+              </div>
+
+              {/* 3 Category Progress Cards */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {QUESTION_CATEGORIES.map((cat) => {
+                  const count = pickedCounts[cat];
+                  const quota = SKD_QUOTAS[cat];
+                  const stock = stockCounts[cat];
+                  const pct = Math.min(100, Math.round((count / quota) * 100));
+                  const isFull = count >= quota;
+                  return (
+                    <div
+                      key={cat}
+                      className="flex flex-col gap-2 rounded-lg border bg-muted/20 p-3"
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-sm font-semibold">{cat}</span>
+                        <span className="text-xs font-medium tabular-nums text-muted-foreground">
+                          {count}/{quota}
+                        </span>
+                      </div>
+                      <Progress value={pct} />
+                      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                        <span>Stok: {stock}</span>
+                        {stock < quota ? (
+                          <span className="font-medium text-amber-600 dark:text-amber-400">
+                            Kurang {quota - stock}
+                          </span>
+                        ) : isFull ? (
+                          <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                            Penuh
+                          </span>
+                        ) : (
+                          <span>Sisa {quota - count}</span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-1 pt-0.5">
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="outline"
+                          disabled={isFull || stock === 0 || isAutoPicking}
+                          onClick={() => handleFillCategory(cat)}
+                        >
+                          Lengkapi
+                        </Button>
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="outline"
+                          disabled={stock === 0 || isAutoPicking}
+                          onClick={() => handleRegenerateCategory(cat)}
+                        >
+                          <RefreshCwIcon data-icon="inline-start" />
+                          Acak
+                        </Button>
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="ghost"
+                          disabled={count === 0 || isAutoPicking}
+                          onClick={() => handleResetCategory(cat)}
+                        >
+                          Reset
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Auto-pick Preferences & Primary Actions */}
+              <div className="flex flex-col gap-3 rounded-lg border bg-background p-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <Switch
+                      id="avoidUsed"
+                      checked={avoidUsed}
+                      onCheckedChange={setAvoidUsed}
+                    />
+                    <label
+                      htmlFor="avoidUsed"
+                      className="cursor-pointer text-xs leading-snug text-foreground"
+                    >
+                      Prioritaskan soal yang belum dipakai paket lain
+                    </label>
+                  </div>
+                  <div className="w-full sm:w-44">
+                    <Select
+                      items={difficultyItems}
+                      value={difficultyPref}
+                      onValueChange={(v) =>
+                        setDifficultyPref((v as DifficultyPreference) ?? "balanced")
+                      }
+                    >
+                      <SelectTrigger className="w-full" size="sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {difficultyItems.map((i) => (
+                            <SelectItem key={i.value} value={i.value}>
+                              {i.label}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleAutoBuildAll}
+                    disabled={totalActiveQuestions === 0 || isAutoPicking}
+                  >
+                    {isAutoPicking ? (
+                      <Spinner data-icon="inline-start" />
+                    ) : (
+                      <SparklesIcon data-icon="inline-start" />
+                    )}
+                    {isAutoPicking
+                      ? "Menyusun..."
+                      : `Otomatis Susun ${CPNS_DEFAULTS.totalQuestions} Soal`}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={isExactSkd || totalActiveQuestions === 0 || isAutoPicking}
+                    onClick={handleFillMissingAll}
+                  >
+                    <RotateCcwIcon data-icon="inline-start" />
+                    Lengkapi Kekurangan
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={selectedQuestions.length === 0 || isAutoPicking}
+                    onClick={handleClearAll}
+                  >
+                    <Trash2Icon data-icon="inline-start" />
+                    Kosongkan
+                  </Button>
+                </div>
+              </div>
+
+              {/* Feedback Alerts after Auto-pick */}
+              {autoPickError && (
+                <Alert variant="destructive">
+                  <AlertCircleIcon />
+                  <AlertTitle>Gagal Menyusun Soal Otomatis</AlertTitle>
+                  <AlertDescription>{autoPickError}</AlertDescription>
+                </Alert>
+              )}
+
+              {shortfallEntries.length > 0 && (
+                <Alert variant="destructive">
+                  <AlertTriangleIcon />
+                  <AlertTitle>Stok Bank Soal Belum Mencukupi</AlertTitle>
+                  <AlertDescription>
+                    {shortfallEntries.join(" · ")}. Tambahkan soal baru di Bank Soal atau simpan paket sebagai <strong>Draft</strong> sementara.
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              {lastAutoPick && avoidUsed && lastAutoPick.reusedCount > 0 && (
+                <Alert>
+                  <InfoIcon />
+                  <AlertTitle>Menggunakan Fallback Soal Lama</AlertTitle>
+                  <AlertDescription>
+                    Sebanyak <strong>{lastAutoPick.reusedCount}</strong> soal terpilih sudah pernah dipakai di paket lain karena stok soal baru belum cukup untuk mengisi seluruh subtopik.
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              {/* Compact Actions: On-demand Picker Dialog & Collapsible Selected List */}
+              <div className="flex flex-col gap-2 border-t pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPickerOpen(true)}
+                  >
+                    <SearchIcon data-icon="inline-start" />
+                    Pilih / Tukar dari Bank Soal
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowSelectedList((prev) => !prev)}
+                  >
+                    {showSelectedList ? (
+                      <ChevronUpIcon data-icon="inline-start" />
+                    ) : (
+                      <ChevronDownIcon data-icon="inline-start" />
+                    )}
+                    {showSelectedList
+                      ? "Sembunyikan Soal Terpilih"
+                      : `Lihat Soal Terpilih (${selectedQuestions.length})`}
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Total bank soal aktif: {totalActiveQuestions.toLocaleString("id-ID")} soal. Daftar soal disembunyikan secara default agar halaman tetap ringan.
+                </p>
               </div>
             </CardHeader>
-            <CardContent className="flex max-h-[540px] flex-col gap-2 overflow-y-auto">
-              {allQuestions.map((q) => {
-                const checked = picked.has(q.id);
-                return (
-                  <label
-                    key={q.id}
-                    className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm transition-colors hover:bg-muted/40"
-                  >
-                    <Checkbox
-                      checked={checked}
-                      onCheckedChange={() => togglePick(q.id)}
-                      className="mt-0.5"
-                    />
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant="secondary">{q.category}</Badge>
-                        <span className="text-xs text-muted-foreground">{q.subtopic}</span>
-                      </div>
-                      <p className="line-clamp-2 text-xs text-foreground">{q.stem}</p>
+
+            {showSelectedList && (
+              <CardContent className="flex flex-col gap-3 border-t pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap gap-1">
+                    {(["ALL", ...QUESTION_CATEGORIES] as const).map((cat) => {
+                      const catCount =
+                        cat === "ALL" ? selectedQuestions.length : pickedCounts[cat];
+                      return (
+                        <Button
+                          key={cat}
+                          type="button"
+                          size="xs"
+                          variant={selectedCategoryFilter === cat ? "default" : "outline"}
+                          onClick={() => setSelectedCategoryFilter(cat)}
+                        >
+                          {cat === "ALL" ? `Semua (${catCount})` : `${cat} (${catCount})`}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex max-h-[420px] flex-col gap-2 overflow-y-auto pr-1">
+                  {visibleSelectedQuestions.length === 0 ? (
+                    <div className="rounded-lg border border-dashed p-6 text-center text-xs text-muted-foreground">
+                      {selectedQuestions.length === 0
+                        ? "Belum ada soal terpilih. Gunakan tombol Otomatis Susun atau Pilih dari Bank Soal."
+                        : "Tidak ada soal terpilih pada kategori ini."}
                     </div>
-                  </label>
-                );
-              })}
-            </CardContent>
+                  ) : (
+                    visibleSelectedQuestions.map((q, index) => (
+                      <div
+                        key={q.id}
+                        className="flex items-start gap-3 rounded-lg border border-primary/25 bg-primary/5 p-3 text-sm"
+                      >
+                        <span className="mt-0.5 w-6 shrink-0 text-right text-xs font-medium tabular-nums text-muted-foreground">
+                          {index + 1}.
+                        </span>
+                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Badge variant="secondary">{q.category}</Badge>
+                            <Badge variant="outline">{DIFFICULTY_LABELS[q.difficulty]}</Badge>
+                            <span className="text-xs text-muted-foreground">{q.subtopic}</span>
+                            {q.otherPackageCount > 0 && (
+                              <Badge
+                                variant="outline"
+                                className="text-[10px] text-muted-foreground"
+                              >
+                                Dipakai {q.otherPackageCount} paket
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="line-clamp-2 text-xs text-foreground">{q.stem}</p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          className="shrink-0 text-muted-foreground hover:text-destructive"
+                          aria-label="Hapus soal dari paket"
+                          onClick={() => removeQuestion(q.id)}
+                        >
+                          <XIcon />
+                        </Button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            )}
           </Card>
+
+          {status === "published" && !compositionValidation.valid && (
+            <Alert variant="destructive">
+              <AlertTriangleIcon />
+              <AlertTitle>Paket Belum Siap Dipublikasikan</AlertTitle>
+              <AlertDescription>{compositionValidation.message}</AlertDescription>
+            </Alert>
+          )}
 
           <div className="flex justify-end gap-2">
             <Button
@@ -533,7 +1060,7 @@ export default function PackageEditorPage({
             >
               Batal
             </Button>
-            <Button type="submit" size="lg" disabled={isSaving}>
+            <Button type="submit" size="lg" disabled={isSaving || isAutoPicking}>
               {isSaving ? (
                 <Spinner data-icon="inline-start" />
               ) : (
@@ -544,6 +1071,266 @@ export default function PackageEditorPage({
           </div>
         </div>
       </Form>
+
+      <QuestionBankPickerDialog
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        packageId={existing?.id}
+        pickedIds={pickedIds}
+        pickedCounts={pickedCounts}
+        onTogglePick={togglePick}
+      />
     </div>
+  );
+}
+
+interface QuestionBankPickerDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  packageId?: string;
+  pickedIds: ReadonlySet<string>;
+  pickedCounts: Record<QuestionCategory, number>;
+  onTogglePick: (question: QuestionSummary) => void;
+}
+
+function QuestionBankPickerDialog({
+  open,
+  onOpenChange,
+  packageId,
+  pickedIds,
+  pickedCounts,
+  onTogglePick,
+}: QuestionBankPickerDialogProps) {
+  const fetcher = useFetcher<QuestionSearchResponse>();
+  const [category, setCategory] = useState<"ALL" | QuestionCategory>("ALL");
+  const [subtopic, setSubtopic] = useState<string>("ALL");
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 25;
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery((prev) => {
+        const next = searchInput.trim();
+        if (prev !== next) {
+          setPage(1);
+        }
+        return next;
+      });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    if (!open) return;
+    const params = new URLSearchParams();
+    if (packageId) params.set("packageId", packageId);
+    if (category !== "ALL") params.set("category", category);
+    if (subtopic !== "ALL") params.set("subtopic", subtopic);
+    if (debouncedQuery) params.set("q", debouncedQuery);
+    params.set("page", String(page));
+    params.set("pageSize", String(pageSize));
+    fetcher.load(`/admin/packages/questions-api?${params.toString()}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, packageId, category, subtopic, debouncedQuery, page]);
+
+  const availableSubtopics = useMemo(() => {
+    if (category === "ALL") {
+      return [...CPNS_SUBTOPICS.TWK, ...CPNS_SUBTOPICS.TIU, ...CPNS_SUBTOPICS.TKP];
+    }
+    return [...CPNS_SUBTOPICS[category]];
+  }, [category]);
+
+  const subtopicItems = useMemo(
+    () => [
+      { label: "Semua Subtopik", value: "ALL" },
+      ...availableSubtopics.map((s) => ({ label: s, value: s })),
+    ],
+    [availableSubtopics],
+  );
+
+  const isLoading = fetcher.state === "loading";
+  const result = fetcher.data;
+  const items = result?.items ?? [];
+  const total = result?.total ?? 0;
+  const totalPages = result?.totalPages ?? 1;
+  const currentPage = result?.page ?? page;
+  const rangeStart = total === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const rangeEnd = Math.min(total, currentPage * pageSize);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-3xl">
+        <DialogHeader className="gap-2 pr-8">
+          <DialogTitle>Pilih Soal dari Bank Soal</DialogTitle>
+          <DialogDescription>
+            Cari dan pilih soal secara bertahap. Checkbox terkunci otomatis saat kuota kategori penuh — lepas centang salah satu soal untuk menukar.
+          </DialogDescription>
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {QUESTION_CATEGORIES.map((cat) => {
+              const count = pickedCounts[cat];
+              const quota = SKD_QUOTAS[cat];
+              const isFull = count >= quota;
+              return (
+                <Badge key={cat} variant={isFull ? "default" : "secondary"} className="tabular-nums">
+                  {cat} {count}/{quota}
+                </Badge>
+              );
+            })}
+          </div>
+        </DialogHeader>
+
+        {/* Filter Controls */}
+        <div className="flex flex-col gap-2 border-y py-3">
+          <div className="flex flex-wrap gap-1">
+            {(["ALL", ...QUESTION_CATEGORIES] as const).map((cat) => (
+              <Button
+                key={cat}
+                type="button"
+                size="xs"
+                variant={category === cat ? "default" : "outline"}
+                onClick={() => {
+                  setCategory(cat);
+                  setSubtopic("ALL");
+                  setPage(1);
+                }}
+              >
+                {cat === "ALL" ? "Semua" : cat}
+              </Button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="relative">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Cari isi soal atau subtopik..."
+                className="pl-8 text-xs"
+              />
+            </div>
+            <Select
+              items={subtopicItems}
+              value={subtopic}
+              onValueChange={(v) => {
+                setSubtopic(v ?? "ALL");
+                setPage(1);
+              }}
+            >
+              <SelectTrigger className="w-full" size="sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {subtopicItems.map((i) => (
+                    <SelectItem key={i.value} value={i.value}>
+                      {i.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {/* Paginated Results */}
+        <div className="flex min-h-[260px] flex-1 flex-col gap-2 overflow-y-auto pr-1">
+          {isLoading && !result ? (
+            <div className="flex flex-1 items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
+              <Spinner />
+              Memuat soal...
+            </div>
+          ) : items.length === 0 ? (
+            <div className="rounded-lg border border-dashed p-8 text-center text-xs text-muted-foreground">
+              Tidak ada soal yang sesuai filter saat ini.
+            </div>
+          ) : (
+            <div className={`flex flex-col gap-2 ${isLoading ? "opacity-60" : ""}`}>
+              {items.map((q) => {
+                const checked = pickedIds.has(q.id);
+                const categoryFull = pickedCounts[q.category] >= SKD_QUOTAS[q.category];
+                const locked = !checked && categoryFull;
+
+                return (
+                  <label
+                    key={q.id}
+                    className={`flex items-start gap-3 rounded-lg border p-3 text-sm transition-colors ${
+                      locked
+                        ? "cursor-not-allowed opacity-55"
+                        : "cursor-pointer hover:bg-muted/40"
+                    } ${checked ? "border-primary/40 bg-primary/5" : ""}`}
+                  >
+                    <Checkbox
+                      checked={checked}
+                      disabled={locked}
+                      onCheckedChange={() => onTogglePick(q)}
+                      className="mt-0.5"
+                    />
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant="secondary">{q.category}</Badge>
+                        <Badge variant="outline">{DIFFICULTY_LABELS[q.difficulty]}</Badge>
+                        <span className="text-xs text-muted-foreground">{q.subtopic}</span>
+                        {q.otherPackageCount > 0 && (
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] text-muted-foreground"
+                          >
+                            Dipakai {q.otherPackageCount} paket
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="line-clamp-2 text-xs text-foreground">{q.stem}</p>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <DialogFooter className="items-center justify-between gap-3 sm:justify-between">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
+            <span>
+              {total === 0
+                ? "0 soal"
+                : `Menampilkan ${rangeStart}–${rangeEnd} dari ${total.toLocaleString("id-ID")} soal`}
+            </span>
+            {isLoading && result && <Spinner className="size-3" />}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={page <= 1 || isLoading}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              <ChevronLeftIcon data-icon="inline-start" />
+              Sebelumnya
+            </Button>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {currentPage}/{totalPages}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={page >= totalPages || isLoading}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            >
+              Berikutnya
+              <ChevronRightIcon data-icon="inline-end" />
+            </Button>
+            <Button type="button" size="sm" onClick={() => onOpenChange(false)}>
+              Selesai
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

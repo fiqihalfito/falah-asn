@@ -1,12 +1,25 @@
-import { Link } from "react-router";
+import { useEffect, useState } from "react";
+import { data, Link, useFetcher } from "react-router";
 import { desc, eq, sql } from "drizzle-orm";
 import type { Route } from "./+types/packages";
 import { db } from "~/db";
 import { examAttempts, examPackages, packageQuestions } from "~/db/schema";
 import { formatDateTimeId, formatMinutesLabel } from "~/lib/cpns-rules";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "~/components/ui/alert-dialog";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Spinner } from "~/components/ui/spinner";
 import {
   Table,
   TableBody,
@@ -15,7 +28,16 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { ActivityIcon, PencilIcon, PlusIcon } from "lucide-react";
+import {
+  ActivityIcon,
+  AlertCircleIcon,
+  AlertTriangleIcon,
+  ArchiveIcon,
+  CheckCircle2Icon,
+  PencilIcon,
+  PlusIcon,
+  Trash2Icon,
+} from "lucide-react";
 
 export function meta(): Route.MetaDescriptors {
   return [{ title: "Paket Tryout — Admin Falah ASN" }];
@@ -36,6 +58,7 @@ export async function loader() {
       availableUntil: examPackages.availableUntil,
       questionCount: sql<number>`count(distinct ${packageQuestions.questionId})::int`,
       attemptCount: sql<number>`count(distinct ${examAttempts.id})::int`,
+      inProgressCount: sql<number>`count(distinct ${examAttempts.id}) filter (where ${examAttempts.status} = 'in_progress')::int`,
     })
     .from(examPackages)
     .leftJoin(packageQuestions, eq(packageQuestions.packageId, examPackages.id))
@@ -52,8 +75,100 @@ export async function loader() {
   };
 }
 
+type ActionResult =
+  | { ok: true; intent: "delete" | "archive"; message: string }
+  | { ok: false; intent: "delete" | "archive" | "unknown"; error: string };
+
+export async function action({ request }: Route.ActionArgs) {
+  const formData = await request.formData();
+  const intent = String(formData.get("intent") ?? "");
+  const id = String(formData.get("id") ?? "").trim();
+
+  if (!id) {
+    return data<ActionResult>(
+      { ok: false, intent: "unknown", error: "ID paket tidak valid." },
+      { status: 400 },
+    );
+  }
+
+  const pkg = await db.query.examPackages.findFirst({ where: { id } });
+  if (!pkg) {
+    return data<ActionResult>(
+      { ok: false, intent: "unknown", error: "Paket tryout tidak ditemukan." },
+      { status: 404 },
+    );
+  }
+
+  if (intent === "archive") {
+    await db
+      .update(examPackages)
+      .set({ status: "archived" })
+      .where(eq(examPackages.id, id));
+    return data<ActionResult>({
+      ok: true,
+      intent: "archive",
+      message: `Paket "${pkg.title}" telah diarsipkan. Riwayat peserta & leaderboard tetap aman.`,
+    });
+  }
+
+  if (intent === "delete") {
+    const [attemptStats] = await db
+      .select({
+        total: sql<number>`count(*)::int`,
+        inProgress: sql<number>`count(*) filter (where ${examAttempts.status} = 'in_progress')::int`,
+      })
+      .from(examAttempts)
+      .where(eq(examAttempts.packageId, id));
+
+    const totalAttempts = attemptStats?.total ?? 0;
+    const inProgressAttempts = attemptStats?.inProgress ?? 0;
+
+    if (totalAttempts > 0) {
+      return data<ActionResult>(
+        {
+          ok: false,
+          intent: "delete",
+          error: `Paket "${pkg.title}" tidak dapat dihapus permanen karena sudah memiliki ${totalAttempts} riwayat peserta${inProgressAttempts > 0 ? ` (${inProgressAttempts} sedang mengerjakan)` : ""}. Gunakan opsi Arsipkan agar leaderboard dan riwayat nilai tetap utuh.`,
+        },
+        { status: 409 },
+      );
+    }
+
+    await db.delete(examPackages).where(eq(examPackages.id, id));
+    return data<ActionResult>({
+      ok: true,
+      intent: "delete",
+      message: `Paket "${pkg.title}" berhasil dihapus permanen. Soal-soal di Bank Soal tetap aman.`,
+    });
+  }
+
+  return data<ActionResult>(
+    { ok: false, intent: "unknown", error: "Aksi tidak dikenali." },
+    { status: 400 },
+  );
+}
+
+type PackageRow = Route.ComponentProps["loaderData"]["packages"][number];
+
 export default function AdminPackagesPage({ loaderData }: Route.ComponentProps) {
   const { packages } = loaderData;
+  const fetcher = useFetcher<ActionResult>();
+  const [targetPkg, setTargetPkg] = useState<PackageRow | null>(null);
+
+  const isSubmitting = fetcher.state !== "idle";
+
+  useEffect(() => {
+    if (fetcher.state === "idle" && fetcher.data) {
+      setTargetPkg(null);
+    }
+  }, [fetcher.state, fetcher.data]);
+
+  const submitIntent = (intent: "delete" | "archive", id: string) => {
+    const formData = new FormData();
+    formData.set("intent", intent);
+    formData.set("id", id);
+    fetcher.submit(formData, { method: "post" });
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -69,6 +184,24 @@ export default function AdminPackagesPage({ loaderData }: Route.ComponentProps) 
           Buat Paket Baru
         </Button>
       </div>
+
+      {fetcher.data && fetcher.data.ok && (
+        <Alert>
+          <CheckCircle2Icon />
+          <AlertTitle>
+            {fetcher.data.intent === "delete" ? "Paket Dihapus" : "Paket Diarsipkan"}
+          </AlertTitle>
+          <AlertDescription>{fetcher.data.message}</AlertDescription>
+        </Alert>
+      )}
+
+      {fetcher.data && !fetcher.data.ok && (
+        <Alert variant="destructive">
+          <AlertCircleIcon />
+          <AlertTitle>Gagal Memproses Paket</AlertTitle>
+          <AlertDescription>{fetcher.data.error}</AlertDescription>
+        </Alert>
+      )}
 
       <Card>
         <CardHeader>
@@ -98,7 +231,13 @@ export default function AdminPackagesPage({ loaderData }: Route.ComponentProps) 
                   </TableCell>
                   <TableCell>
                     <Badge
-                      variant={p.status === "published" ? "default" : "secondary"}
+                      variant={
+                        p.status === "published"
+                          ? "default"
+                          : p.status === "archived"
+                            ? "outline"
+                            : "secondary"
+                      }
                       className="capitalize"
                     >
                       {p.status}
@@ -133,6 +272,14 @@ export default function AdminPackagesPage({ loaderData }: Route.ComponentProps) 
                       >
                         <PencilIcon />
                       </Button>
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        onClick={() => setTargetPkg(p)}
+                        aria-label={`Hapus paket ${p.title}`}
+                      >
+                        <Trash2Icon className="text-destructive" />
+                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -141,6 +288,101 @@ export default function AdminPackagesPage({ loaderData }: Route.ComponentProps) 
           </Table>
         </CardContent>
       </Card>
+
+      <AlertDialog
+        open={Boolean(targetPkg)}
+        onOpenChange={(open) => {
+          if (!open && !isSubmitting) setTargetPkg(null);
+        }}
+      >
+        <AlertDialogContent>
+          {targetPkg && targetPkg.attemptCount > 0 ? (
+            <>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Paket Tidak Dapat Dihapus</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Paket <strong>{targetPkg.title}</strong> sudah memiliki{" "}
+                  <strong>{targetPkg.attemptCount} riwayat peserta</strong>
+                  {targetPkg.inProgressCount > 0
+                    ? ` (${targetPkg.inProgressCount} sedang mengerjakan)`
+                    : ""}
+                  . Menghapus paket permanen akan memutus relasi data peserta,
+                  menghilangkan leaderboard, serta dapat membuka pembahasan lebih
+                  awal bila menggunakan kebijakan <em>after_period_end</em>.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <Alert>
+                <ArchiveIcon />
+                <AlertTitle>Rekomendasi Aman: Arsipkan Paket</AlertTitle>
+                <AlertDescription>
+                  Mengarsipkan akan menyembunyikan paket dari daftar tryout peserta
+                  sementara seluruh nilai, pembahasan, dan leaderboard tetap utuh.
+                </AlertDescription>
+              </Alert>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={isSubmitting}>Tutup</AlertDialogCancel>
+                {targetPkg.status !== "archived" && (
+                  <AlertDialogAction
+                    disabled={isSubmitting}
+                    onClick={() => submitIntent("archive", targetPkg.id)}
+                  >
+                    {isSubmitting ? (
+                      <Spinner data-icon="inline-start" />
+                    ) : (
+                      <ArchiveIcon data-icon="inline-start" />
+                    )}
+                    Arsipkan Paket
+                  </AlertDialogAction>
+                )}
+              </AlertDialogFooter>
+            </>
+          ) : targetPkg ? (
+            <>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Hapus Paket Tryout?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Paket <strong>{targetPkg.title}</strong> (/{targetPkg.slug}) akan
+                  dihapus secara permanen.{" "}
+                  {targetPkg.questionCount > 0 ? (
+                    <>
+                      Sebanyak <strong>{targetPkg.questionCount} soal</strong> di
+                      dalamnya hanya akan dilepas dari paket ini —{" "}
+                      <strong>Bank Soal tetap aman</strong> dan tidak ikut terhapus.
+                    </>
+                  ) : (
+                    <>Paket ini belum memiliki soal maupun peserta.</>
+                  )}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              {targetPkg.status === "published" && (
+                <Alert variant="destructive">
+                  <AlertTriangleIcon />
+                  <AlertTitle>Paket Masih Berstatus Published</AlertTitle>
+                  <AlertDescription>
+                    Paket ini sedang tampil ke peserta. Setelah dihapus, halaman
+                    tryout tidak akan dapat diakses lagi.
+                  </AlertDescription>
+                </Alert>
+              )}
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={isSubmitting}>Batal</AlertDialogCancel>
+                <AlertDialogAction
+                  variant="destructive"
+                  disabled={isSubmitting}
+                  onClick={() => submitIntent("delete", targetPkg.id)}
+                >
+                  {isSubmitting ? (
+                    <Spinner data-icon="inline-start" />
+                  ) : (
+                    <Trash2Icon data-icon="inline-start" />
+                  )}
+                  Hapus Permanen
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </>
+          ) : null}
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

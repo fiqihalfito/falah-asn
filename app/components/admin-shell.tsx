@@ -23,17 +23,15 @@ import {
   ArrowLeftIcon,
   ClipboardListIcon,
   DatabaseIcon,
-  FileUpIcon,
   LayoutDashboardIcon,
   LogOutIcon,
-  PlusCircleIcon,
+  SparklesIcon,
 } from "lucide-react";
 
 const ADMIN_LINKS = [
   { to: "/admin", label: "Ringkasan", icon: LayoutDashboardIcon, exact: true },
   { to: "/admin/questions", label: "Bank Soal", icon: DatabaseIcon, exact: false },
-  { to: "/admin/questions/new", label: "Tambah Soal", icon: PlusCircleIcon, exact: true },
-  { to: "/admin/questions/import", label: "Impor CSV / JSON", icon: FileUpIcon, exact: true },
+  { to: "/admin/questions/import", label: "Impor & Review AI", icon: SparklesIcon, exact: true },
   { to: "/admin/packages", label: "Paket Tryout", icon: ClipboardListIcon, exact: false },
 ];
 
@@ -66,9 +64,10 @@ export function AdminShell({
                     ? location.pathname === item.to
                     : location.pathname === item.to ||
                       (location.pathname.startsWith(`${item.to}/`) &&
-                        !(item.to === "/admin/questions" &&
-                          (location.pathname.startsWith("/admin/questions/new") ||
-                            location.pathname.startsWith("/admin/questions/import"))));
+                        !(
+                          item.to === "/admin/questions" &&
+                          location.pathname.startsWith("/admin/questions/import")
+                        ));
                   const Icon = item.icon;
                   return (
                     <SidebarMenuItem key={item.to}>

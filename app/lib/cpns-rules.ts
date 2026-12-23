@@ -7,6 +7,7 @@ export type AttemptStatus = "in_progress" | "submitted" | "expired";
 export type RevealPolicy = "after_submit" | "after_period_end";
 
 export const OPTION_KEYS: readonly OptionKey[] = ["A", "B", "C", "D", "E"] as const;
+export const QUESTION_CATEGORIES: readonly QuestionCategory[] = ["TWK", "TIU", "TKP"] as const;
 
 export const CPNS_DEFAULTS = {
   totalQuestions: 110,
@@ -24,6 +25,200 @@ export const CPNS_DEFAULTS = {
   defaultMaxTabSwitches: 5,
   answerGraceMs: 3000,
 } as const;
+
+export const SKD_QUOTAS: Record<QuestionCategory, number> = {
+  TWK: CPNS_DEFAULTS.twkCount,
+  TIU: CPNS_DEFAULTS.tiuCount,
+  TKP: CPNS_DEFAULTS.tkpCount,
+};
+
+export type DifficultyPreference = "balanced" | QuestionDifficulty;
+
+export interface PackageQuestionCandidate {
+  id: string;
+  category: QuestionCategory;
+  subtopic: string;
+  difficulty: QuestionDifficulty;
+  otherPackageCount?: number;
+}
+
+export interface AutoPickSkdOptions {
+  pool: readonly PackageQuestionCandidate[];
+  existingSelectedIds?: Iterable<string>;
+  categories?: readonly QuestionCategory[];
+  avoidUsedInOtherPackages?: boolean;
+  difficultyPreference?: DifficultyPreference;
+}
+
+export interface AutoPickSkdResult {
+  selectedIds: string[];
+  counts: Record<QuestionCategory, number>;
+  shortfalls: Partial<Record<QuestionCategory, number>>;
+  reusedCount: number;
+}
+
+export function validateSkdPackageComposition(
+  counts: Record<QuestionCategory, number>,
+  status: PackageStatus,
+): { valid: true } | { valid: false; message: string } {
+  const overLimits = QUESTION_CATEGORIES.filter((cat) => counts[cat] > SKD_QUOTAS[cat]);
+  if (overLimits.length > 0) {
+    const details = overLimits
+      .map((cat) => `${cat} ${counts[cat]}/${SKD_QUOTAS[cat]}`)
+      .join(", ");
+    return {
+      valid: false,
+      message: `Jumlah soal melebihi standar SKD CPNS: ${details}. Kurangi soal agar tidak melewati batas.`,
+    };
+  }
+
+  if (status === "published") {
+    const underLimits = QUESTION_CATEGORIES.filter((cat) => counts[cat] < SKD_QUOTAS[cat]);
+    if (underLimits.length > 0) {
+      const details = underLimits
+        .map((cat) => `${cat} ${counts[cat]}/${SKD_QUOTAS[cat]}`)
+        .join(", ");
+      return {
+        valid: false,
+        message: `Paket berstatus Published wajib memenuhi standar SKD (${CPNS_DEFAULTS.totalQuestions} soal: TWK ${SKD_QUOTAS.TWK}, TIU ${SKD_QUOTAS.TIU}, TKP ${SKD_QUOTAS.TKP}). Saat ini kurang: ${details}.`,
+      };
+    }
+  }
+
+  return { valid: true };
+}
+
+export function sortQuestionIdsByCategory(
+  ids: Iterable<string>,
+  questionById: ReadonlyMap<string, Pick<PackageQuestionCandidate, "category">>,
+): string[] {
+  const buckets: Record<QuestionCategory, string[]> = {
+    TWK: [],
+    TIU: [],
+    TKP: [],
+  };
+  const seen = new Set<string>();
+
+  for (const id of ids) {
+    if (seen.has(id)) continue;
+    const item = questionById.get(id);
+    if (!item) continue;
+    seen.add(id);
+    buckets[item.category].push(id);
+  }
+
+  return [...buckets.TWK, ...buckets.TIU, ...buckets.TKP];
+}
+
+export function autoPickSkdQuestions(options: AutoPickSkdOptions): AutoPickSkdResult {
+  const {
+    pool,
+    existingSelectedIds = [],
+    categories = QUESTION_CATEGORIES,
+    avoidUsedInOtherPackages = true,
+    difficultyPreference = "balanced",
+  } = options;
+
+  const targetCategories = new Set<QuestionCategory>(categories);
+  const questionById = new Map<string, PackageQuestionCandidate>();
+  for (const q of pool) {
+    questionById.set(q.id, q);
+  }
+
+  const keptByCategory: Record<QuestionCategory, string[]> = {
+    TWK: [],
+    TIU: [],
+    TKP: [],
+  };
+  const seenExisting = new Set<string>();
+
+  for (const id of existingSelectedIds) {
+    if (seenExisting.has(id)) continue;
+    const item = questionById.get(id);
+    if (!item) continue;
+    seenExisting.add(id);
+    if (keptByCategory[item.category].length < SKD_QUOTAS[item.category]) {
+      keptByCategory[item.category].push(id);
+    }
+  }
+
+  const shortfalls: Partial<Record<QuestionCategory, number>> = {};
+
+  for (const cat of QUESTION_CATEGORIES) {
+    if (!targetCategories.has(cat)) continue;
+
+    const keptIds = keptByCategory[cat];
+    const keptSet = new Set(keptIds);
+    const needed = Math.max(0, SKD_QUOTAS[cat] - keptIds.length);
+
+    if (needed > 0) {
+      const remaining = shuffleArray(
+        pool.filter((q) => q.category === cat && !keptSet.has(q.id)),
+      );
+
+      const subtopicBuckets = new Map<string, PackageQuestionCandidate[]>();
+      for (const q of remaining) {
+        const list = subtopicBuckets.get(q.subtopic);
+        if (list) list.push(q);
+        else subtopicBuckets.set(q.subtopic, [q]);
+      }
+
+      for (const bucket of subtopicBuckets.values()) {
+        bucket.sort((a, b) => {
+          if (avoidUsedInOtherPackages) {
+            const countDiff = (a.otherPackageCount ?? 0) - (b.otherPackageCount ?? 0);
+            if (countDiff !== 0) return countDiff;
+          }
+          if (difficultyPreference !== "balanced") {
+            const aMatch = a.difficulty === difficultyPreference ? 0 : 1;
+            const bMatch = b.difficulty === difficultyPreference ? 0 : 1;
+            if (aMatch !== bMatch) return aMatch - bMatch;
+          }
+          return 0;
+        });
+      }
+
+      const subtopicKeys = shuffleArray(Array.from(subtopicBuckets.keys()));
+      let pickedCount = 0;
+
+      while (pickedCount < needed) {
+        let progressed = false;
+        for (const key of subtopicKeys) {
+          if (pickedCount >= needed) break;
+          const bucket = subtopicBuckets.get(key);
+          if (!bucket || bucket.length === 0) continue;
+          const next = bucket.shift()!;
+          keptIds.push(next.id);
+          pickedCount++;
+          progressed = true;
+        }
+        if (!progressed) break;
+      }
+    }
+
+    if (keptIds.length < SKD_QUOTAS[cat]) {
+      shortfalls[cat] = SKD_QUOTAS[cat] - keptIds.length;
+    }
+  }
+
+  const selectedIds = [...keptByCategory.TWK, ...keptByCategory.TIU, ...keptByCategory.TKP];
+  const counts: Record<QuestionCategory, number> = {
+    TWK: keptByCategory.TWK.length,
+    TIU: keptByCategory.TIU.length,
+    TKP: keptByCategory.TKP.length,
+  };
+  const reusedCount = selectedIds.reduce((acc, id) => {
+    const q = questionById.get(id);
+    return acc + ((q?.otherPackageCount ?? 0) > 0 ? 1 : 0);
+  }, 0);
+
+  return {
+    selectedIds,
+    counts,
+    shortfalls,
+    reusedCount,
+  };
+}
 
 export const CATEGORY_LABELS: Record<QuestionCategory, string> = {
   TWK: "Tes Wawasan Kebangsaan",

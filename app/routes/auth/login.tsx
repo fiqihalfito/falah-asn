@@ -148,11 +148,11 @@ export default function LoginPage({ loaderData }: Route.ComponentProps) {
           <CardFooter className="flex flex-col gap-2 border-t pt-4 text-xs text-muted-foreground">
             <div className="flex items-center gap-2">
               <CheckCircle2Icon className="size-3.5 text-success" />
-              <span>Timer server-synced & jawaban tersimpan otomatis</span>
+              <span>Waktu ujian akurat &amp; jawaban tersimpan otomatis</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2Icon className="size-3.5 text-success" />
-              <span>Aman menggunakan Google OAuth 2.0 + PKCE</span>
+              <span>Masuk aman dan praktis menggunakan akun Google</span>
             </div>
           </CardFooter>
         </Card>

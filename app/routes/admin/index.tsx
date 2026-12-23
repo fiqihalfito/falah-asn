@@ -24,9 +24,8 @@ import {
 import {
   ClipboardListIcon,
   DatabaseIcon,
-  FileUpIcon,
-  PlusIcon,
   ShieldAlertIcon,
+  SparklesIcon,
   UsersIcon,
 } from "lucide-react";
 
@@ -95,17 +94,21 @@ export default function AdminIndexPage({ loaderData }: Route.ComponentProps) {
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold tracking-tight">Ringkasan Administrator</h1>
           <p className="text-sm text-muted-foreground">
-            Kelola bank soal LaTeX/SVG, paket Tryout SKD, dan pantau integritas sesi peserta.
+            Kelola bank soal melalui alur impor &amp; review AI, paket Tryout SKD, dan pantau integritas sesi peserta.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" render={<Link to="/admin/questions/import" />} nativeButton={false}>
-            <FileUpIcon data-icon="inline-start" />
-            Impor CSV/JSON
+          <Button
+            variant="outline"
+            render={<Link to="/admin/questions" />}
+            nativeButton={false}
+          >
+            <DatabaseIcon data-icon="inline-start" />
+            Kelola Bank Soal
           </Button>
-          <Button render={<Link to="/admin/questions/new" />} nativeButton={false}>
-            <PlusIcon data-icon="inline-start" />
-            Tambah Soal
+          <Button render={<Link to="/admin/questions/import" />} nativeButton={false}>
+            <SparklesIcon data-icon="inline-start" />
+            Impor &amp; Review AI
           </Button>
         </div>
       </div>

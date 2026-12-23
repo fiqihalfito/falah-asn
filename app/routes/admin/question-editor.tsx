@@ -2,7 +2,6 @@ import { useState } from "react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { eq } from "drizzle-orm";
 import type { Route } from "./+types/question-editor";
-import { userContext } from "~/context.server";
 import { db } from "~/db";
 import { questions, type QuestionOption } from "~/db/schema";
 import { validateSingleQuestionInput } from "~/lib/question-import.server";
@@ -39,13 +38,13 @@ import { Spinner } from "~/components/ui/spinner";
 import { Textarea } from "~/components/ui/textarea";
 import { AlertCircleIcon, ArrowLeftIcon, SaveIcon } from "lucide-react";
 
-export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
-  return [{ title: `${loaderData?.existing ? "Edit Soal" : "Tambah Soal"} — Admin Falah ASN` }];
+export function meta(): Route.MetaDescriptors {
+  return [{ title: "Edit Soal — Admin Falah ASN" }];
 }
 
 export async function loader({ params }: Route.LoaderArgs) {
   if (!params.id) {
-    return { existing: null };
+    throw data("Soal tidak ditemukan.", { status: 404 });
   }
   const existing = await db.query.questions.findFirst({ where: { id: params.id } });
   if (!existing) {
@@ -54,8 +53,10 @@ export async function loader({ params }: Route.LoaderArgs) {
   return { existing };
 }
 
-export async function action({ params, request, context }: Route.ActionArgs) {
-  const user = context.get(userContext)!;
+export async function action({ params, request }: Route.ActionArgs) {
+  if (!params.id) {
+    throw data("Soal tidak ditemukan.", { status: 404 });
+  }
   const formData = await request.formData();
 
   const category = String(formData.get("category") ?? "TWK") as QuestionCategory;
@@ -91,23 +92,9 @@ export async function action({ params, request, context }: Route.ActionArgs) {
     return data({ errors: validated.errors }, { status: 400 });
   }
 
-  if (params.id) {
-    await db
-      .update(questions)
-      .set({
-        category: validated.category,
-        subtopic: validated.subtopic,
-        difficulty: validated.difficulty,
-        stem: validated.stem,
-        stemSvg: validated.stemSvg,
-        stemImageUrl: validated.stemImageUrl,
-        options: validated.options,
-        explanation: validated.explanation,
-        explanationSvg: validated.explanationSvg,
-      })
-      .where(eq(questions.id, params.id));
-  } else {
-    await db.insert(questions).values({
+  await db
+    .update(questions)
+    .set({
       category: validated.category,
       subtopic: validated.subtopic,
       difficulty: validated.difficulty,
@@ -117,22 +104,10 @@ export async function action({ params, request, context }: Route.ActionArgs) {
       options: validated.options,
       explanation: validated.explanation,
       explanationSvg: validated.explanationSvg,
-      createdById: user.id,
-      isActive: true,
-    });
-  }
+    })
+    .where(eq(questions.id, params.id));
 
   return redirect("/admin/questions");
-}
-
-function defaultOptions(cat: QuestionCategory): QuestionOption[] {
-  return OPTION_KEYS.map((key, idx) => ({
-    key,
-    text: "",
-    svg: "",
-    imageUrl: null,
-    score: cat === "TKP" ? idx + 1 : idx === 0 ? 5 : 0,
-  }));
 }
 
 export default function QuestionEditorPage({
@@ -143,21 +118,15 @@ export default function QuestionEditorPage({
   const navigation = useNavigation();
   const isSaving = navigation.state === "submitting";
 
-  const [category, setCategory] = useState<QuestionCategory>(existing?.category ?? "TWK");
-  const [subtopic, setSubtopic] = useState(
-    existing?.subtopic ?? CPNS_SUBTOPICS[existing?.category ?? "TWK"][0],
-  );
-  const [difficulty, setDifficulty] = useState<QuestionDifficulty>(
-    existing?.difficulty ?? "sedang",
-  );
-  const [stem, setStem] = useState(existing?.stem ?? "");
-  const [stemSvg, setStemSvg] = useState(existing?.stemSvg ?? "");
-  const [stemImageUrl, setStemImageUrl] = useState(existing?.stemImageUrl ?? "");
-  const [explanation, setExplanation] = useState(existing?.explanation ?? "");
-  const [explanationSvg, setExplanationSvg] = useState(existing?.explanationSvg ?? "");
-  const [options, setOptions] = useState<QuestionOption[]>(
-    existing?.options ?? defaultOptions("TWK"),
-  );
+  const [category, setCategory] = useState<QuestionCategory>(existing.category);
+  const [subtopic, setSubtopic] = useState(existing.subtopic);
+  const [difficulty, setDifficulty] = useState<QuestionDifficulty>(existing.difficulty);
+  const [stem, setStem] = useState(existing.stem);
+  const [stemSvg, setStemSvg] = useState(existing.stemSvg ?? "");
+  const [stemImageUrl, setStemImageUrl] = useState(existing.stemImageUrl ?? "");
+  const [explanation, setExplanation] = useState(existing.explanation);
+  const [explanationSvg, setExplanationSvg] = useState(existing.explanationSvg ?? "");
+  const [options, setOptions] = useState<QuestionOption[]>(existing.options);
 
   const categoryItems = [
     { label: "TWK — Wawasan Kebangsaan", value: "TWK" },
@@ -174,9 +143,6 @@ export default function QuestionEditorPage({
   const handleCategoryChange = (next: QuestionCategory) => {
     setCategory(next);
     setSubtopic(CPNS_SUBTOPICS[next][0]);
-    if (!existing) {
-      setOptions(defaultOptions(next));
-    }
   };
 
   const updateOption = (key: OptionKey, patch: Partial<QuestionOption>) => {
@@ -198,11 +164,9 @@ export default function QuestionEditorPage({
       </div>
 
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {existing ? "Edit Soal" : "Tambah Soal Baru"}
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Edit Soal</h1>
         <p className="text-sm text-muted-foreground">
-          Tulis rumus dengan LaTeX (<code>$...$</code> atau <code>$$...$$</code>) dan gambar figural dengan kode <code>&lt;svg&gt;</code>. Pratinjau langsung diperbarui di sisi kanan.
+          Edit cepat untuk memperbaiki typo, kunci jawaban, atau pembahasan. Rumus LaTeX (<code>$...$</code> atau <code>$$...$$</code>) dan gambar <code>&lt;svg&gt;</code> diperbarui langsung di pratinjau kanan.
         </p>
       </div>
 

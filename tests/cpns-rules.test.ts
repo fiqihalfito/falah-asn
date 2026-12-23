@@ -1,11 +1,18 @@
 import { describe, expect, test } from "bun:test";
 import {
+  autoPickSkdQuestions,
   canRevealExplanation,
   compareLeaderboardEntries,
   computeAttemptEndsAt,
+  CPNS_SUBTOPICS,
   evaluatePassingGrade,
   isWithinGracePeriod,
+  sortQuestionIdsByCategory,
   validateOptionScores,
+  validateSkdPackageComposition,
+  type PackageQuestionCandidate,
+  type QuestionCategory,
+  type QuestionDifficulty,
 } from "~/lib/cpns-rules";
 
 describe("cpns-rules", () => {
@@ -177,5 +184,170 @@ describe("cpns-rules", () => {
         now,
       }).allowed,
     ).toBe(true);
+  });
+
+  test("validateSkdPackageComposition enforces exact 30/35/45 for published and caps draft/archived", () => {
+    const exact = { TWK: 30, TIU: 35, TKP: 45 };
+    const incomplete = { TWK: 25, TIU: 35, TKP: 40 };
+    const overLimit = { TWK: 31, TIU: 35, TKP: 45 };
+
+    expect(validateSkdPackageComposition(exact, "published").valid).toBe(true);
+    expect(validateSkdPackageComposition(exact, "draft").valid).toBe(true);
+
+    expect(validateSkdPackageComposition(incomplete, "draft").valid).toBe(true);
+    expect(validateSkdPackageComposition(incomplete, "archived").valid).toBe(true);
+
+    const publishedIncomplete = validateSkdPackageComposition(incomplete, "published");
+    expect(publishedIncomplete.valid).toBe(false);
+    if (!publishedIncomplete.valid) {
+      expect(publishedIncomplete.message).toContain("TWK 25/30");
+      expect(publishedIncomplete.message).toContain("TKP 40/45");
+    }
+
+    for (const status of ["draft", "published", "archived"] as const) {
+      const result = validateSkdPackageComposition(overLimit, status);
+      expect(result.valid).toBe(false);
+      if (!result.valid) {
+        expect(result.message).toContain("TWK 31/30");
+      }
+    }
+  });
+
+  test("sortQuestionIdsByCategory deduplicates and orders TWK -> TIU -> TKP", () => {
+    const map = new Map<string, { category: QuestionCategory }>([
+      ["tkp-1", { category: "TKP" }],
+      ["tiu-1", { category: "TIU" }],
+      ["twk-1", { category: "TWK" }],
+      ["twk-2", { category: "TWK" }],
+    ]);
+
+    expect(
+      sortQuestionIdsByCategory(["tkp-1", "twk-1", "missing", "tiu-1", "twk-1", "twk-2"], map),
+    ).toEqual(["twk-1", "twk-2", "tiu-1", "tkp-1"]);
+  });
+
+  test("autoPickSkdQuestions builds balanced 110-question SKD package prioritizing unused questions", () => {
+    const difficulties: QuestionDifficulty[] = ["mudah", "sedang", "sulit"];
+    const pool: PackageQuestionCandidate[] = [];
+    let seq = 0;
+
+    const addQuestions = (
+      category: QuestionCategory,
+      perSubtopic: number,
+      otherPackageCount = 0,
+    ) => {
+      for (const subtopic of CPNS_SUBTOPICS[category]) {
+        for (let i = 0; i < perSubtopic; i++) {
+          seq++;
+          pool.push({
+            id: `${category}-${seq}`,
+            category,
+            subtopic,
+            difficulty: difficulties[i % difficulties.length],
+            otherPackageCount,
+          });
+        }
+      }
+    };
+
+    // Full unused pool + extra used questions
+    addQuestions("TWK", 6, 0); // 5 subtopics * 6 = 30 unused
+    addQuestions("TWK", 4, 2); // +20 used
+    addQuestions("TIU", 4, 0); // 10 subtopics * 4 = 40 unused
+    addQuestions("TIU", 2, 1); // +20 used
+    addQuestions("TKP", 8, 0); // 6 subtopics * 8 = 48 unused
+    addQuestions("TKP", 2, 3); // +12 used
+
+    const result = autoPickSkdQuestions({
+      pool,
+      avoidUsedInOtherPackages: true,
+      difficultyPreference: "balanced",
+    });
+
+    expect(result.counts).toEqual({ TWK: 30, TIU: 35, TKP: 45 });
+    expect(result.selectedIds.length).toBe(110);
+    expect(Object.keys(result.shortfalls).length).toBe(0);
+    expect(result.reusedCount).toBe(0);
+
+    // Check ordering TWK -> TIU -> TKP
+    const byId = new Map(pool.map((q) => [q.id, q]));
+    const categoriesOrder = result.selectedIds.map((id) => byId.get(id)!.category);
+    expect(categoriesOrder.slice(0, 30).every((c) => c === "TWK")).toBe(true);
+    expect(categoriesOrder.slice(30, 65).every((c) => c === "TIU")).toBe(true);
+    expect(categoriesOrder.slice(65, 110).every((c) => c === "TKP")).toBe(true);
+
+    // Check balanced subtopic distribution for TWK (30 / 5 = 6 each)
+    const twkSubtopicCounts = new Map<string, number>();
+    for (const id of result.selectedIds.slice(0, 30)) {
+      const sub = byId.get(id)!.subtopic;
+      twkSubtopicCounts.set(sub, (twkSubtopicCounts.get(sub) ?? 0) + 1);
+    }
+    for (const sub of CPNS_SUBTOPICS.TWK) {
+      expect(twkSubtopicCounts.get(sub)).toBe(6);
+    }
+  });
+
+  test("autoPickSkdQuestions supports fill-missing, single-category regeneration, reuse fallback, and shortfalls", () => {
+    const pool: PackageQuestionCandidate[] = [];
+
+    for (let i = 1; i <= 10; i++) {
+      pool.push({
+        id: `twk-used-${i}`,
+        category: "TWK",
+        subtopic: CPNS_SUBTOPICS.TWK[i % CPNS_SUBTOPICS.TWK.length],
+        difficulty: "sedang",
+        otherPackageCount: 2,
+      });
+    }
+    for (let i = 1; i <= 5; i++) {
+      pool.push({
+        id: `twk-fresh-${i}`,
+        category: "TWK",
+        subtopic: CPNS_SUBTOPICS.TWK[i % CPNS_SUBTOPICS.TWK.length],
+        difficulty: "mudah",
+        otherPackageCount: 0,
+      });
+    }
+    for (let i = 1; i <= 35; i++) {
+      pool.push({
+        id: `tiu-${i}`,
+        category: "TIU",
+        subtopic: CPNS_SUBTOPICS.TIU[i % CPNS_SUBTOPICS.TIU.length],
+        difficulty: "sedang",
+        otherPackageCount: 0,
+      });
+    }
+    for (let i = 1; i <= 45; i++) {
+      pool.push({
+        id: `tkp-${i}`,
+        category: "TKP",
+        subtopic: CPNS_SUBTOPICS.TKP[i % CPNS_SUBTOPICS.TKP.length],
+        difficulty: "sulit",
+        otherPackageCount: 0,
+      });
+    }
+
+    // Preserves existing TWK pick and reports TWK shortfall (15 available vs 30 quota)
+    const filled = autoPickSkdQuestions({
+      pool,
+      existingSelectedIds: ["twk-used-1"],
+      avoidUsedInOtherPackages: true,
+    });
+    expect(filled.selectedIds).toContain("twk-used-1");
+    expect(filled.counts).toEqual({ TWK: 15, TIU: 35, TKP: 45 });
+    expect(filled.shortfalls).toEqual({ TWK: 15 });
+    expect(filled.reusedCount).toBe(10); // falls back to used TWK questions
+
+    // Single-category regeneration leaves TWK and TKP intact
+    const initialTkp = filled.selectedIds.filter((id) => id.startsWith("tkp-"));
+    const regenTiu = autoPickSkdQuestions({
+      pool,
+      existingSelectedIds: filled.selectedIds.filter((id) => !id.startsWith("tiu-")),
+      categories: ["TIU"],
+      avoidUsedInOtherPackages: true,
+    });
+    expect(regenTiu.counts).toEqual({ TWK: 15, TIU: 35, TKP: 45 });
+    expect(regenTiu.selectedIds.filter((id) => id.startsWith("tkp-"))).toEqual(initialTkp);
+    expect(regenTiu.shortfalls).toEqual({});
   });
 });
