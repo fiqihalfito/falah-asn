@@ -17,5 +17,27 @@ services:
       timeout: 5s
       retries: 10
 
+  app:
+    profiles: ["prod"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: falah-asn-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: postgres://fiqih:fiqih@postgres:5432/falah_asn
+      APP_URL: ${PROD_APP_URL:-http://localhost:3000}
+      ENABLE_DEV_AUTH: "false"
+
 volumes:
   pgdata:

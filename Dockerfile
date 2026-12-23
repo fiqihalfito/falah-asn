@@ -10,6 +10,7 @@ RUN bun run build
 FROM oven/bun:1-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
+ENV PORT=3000
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY --from=build /app/build ./build
 COPY package.json bun.lock drizzle.config.ts ./

@@ -10,7 +10,8 @@ export function getEnv() {
     throw new Error("SESSION_SECRET wajib diisi minimal 16 karakter di production.");
   }
 
-  const appUrl = (process.env.APP_URL ?? "http://localhost:5173").replace(/\/+$/, "");
+  const defaultAppUrl = isProd ? "http://localhost:3000" : "http://localhost:5173";
+  const appUrl = (process.env.APP_URL ?? defaultAppUrl).replace(/\/+$/, "");
   const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() || "";
   const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim() || "";
   const adminEmails = (process.env.ADMIN_EMAILS ?? "admin@falah-asn.local")

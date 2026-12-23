@@ -5,7 +5,7 @@
   "scripts": {
     "build": "bun --bun react-router build",
     "dev": "bun --bun react-router dev",
-    "start": "bun --bun react-router-serve ./build/server/index.js",
+    "start": "NODE_ENV=production bun --env-file=.env --bun react-router-serve ./build/server/index.js",
     "typecheck": "bun --bun react-router typegen && bunx tsc --noEmit",
     "db:generate": "bunx drizzle-kit generate --output json",
     "db:push": "bunx drizzle-kit push --output json",
