@@ -18,7 +18,6 @@ services:
       retries: 10
 
   app:
-    profiles: ["prod"]
     image: ghcr.io/fiqihalfito/falah-asn:latest
     container_name: falah-asn-app
     restart: unless-stopped

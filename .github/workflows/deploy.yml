@@ -90,6 +90,6 @@ jobs:
             echo "$GHCR_TOKEN" | podman login ghcr.io -u "$GHCR_USER" --password-stdin
             trap 'podman logout ghcr.io >/dev/null 2>&1 || true' EXIT
             cd "${{ secrets.VPS_APP_DIR || '/opt/falah-asn' }}"
-            podman compose --profile prod pull app
-            podman compose --profile prod up -d
+            podman compose pull app
+            podman compose up -d
             podman exec falah-asn-app bun run db:migrate
