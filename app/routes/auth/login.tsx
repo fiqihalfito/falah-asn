@@ -23,8 +23,24 @@ import {
   UserIcon,
 } from "lucide-react";
 
+export function headers(): HeadersInit {
+  return {
+    "X-Robots-Tag": "noindex, follow",
+    "Cache-Control": "private, no-cache",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+  };
+}
+
 export function meta(): Route.MetaDescriptors {
-  return [{ title: "Masuk — Falah ASN" }];
+  return [
+    { title: "Masuk — Falah ASN" },
+    {
+      name: "description",
+      content: "Masuk dengan akun Google untuk mengikuti Tryout SKD CPNS dan Latihan Soal CAT di Falah ASN.",
+    },
+    { name: "robots", content: "noindex, follow" },
+  ];
 }
 
 function sanitizeNext(next: string | null): string {

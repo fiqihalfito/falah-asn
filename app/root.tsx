@@ -12,11 +12,19 @@ import { Toaster } from "~/components/ui/toast";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { Button } from "~/components/ui/button";
 import { ArrowLeftIcon, ShieldAlertIcon } from "lucide-react";
+import geistLatinWoff2 from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import "./app.css";
 
 const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem("color-scheme");var m=document.querySelector('meta[name="color-scheme"]');if(m){m.content=(s==="light"||s==="dark")?s:"light dark";}var isDark=s==="dark"||((!s||s==="light dark")&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",isDark);}catch(e){}})();`;
 
 export const links: Route.LinksFunction = () => [
+  {
+    rel: "preload",
+    href: geistLatinWoff2,
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  },
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
   { rel: "icon", href: "/favicon.ico", sizes: "any" },
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
@@ -80,6 +88,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center gap-6 p-6 text-center">
+      <title>{`${title} — Falah ASN`}</title>
+      <meta name="robots" content="noindex, nofollow" />
       <div className="flex size-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
         <ShieldAlertIcon className="size-7" />
       </div>

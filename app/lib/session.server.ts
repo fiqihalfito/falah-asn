@@ -78,6 +78,11 @@ export async function destroyAuthCookieSession(
 export type SafeUser = Pick<User, "id" | "email" | "name" | "avatarUrl" | "role">;
 
 export async function getUserFromRequest(request: Request): Promise<SafeUser | null> {
+  const cookieHeader = request.headers.get("Cookie");
+  if (!cookieHeader || !cookieHeader.includes("__falah_session")) {
+    return null;
+  }
+
   const cookieSession = await getAuthCookieSession(request);
   const rawToken = cookieSession.get("sessionToken");
   if (!rawToken) return null;
