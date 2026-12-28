@@ -91,5 +91,7 @@ jobs:
             trap 'podman logout ghcr.io >/dev/null 2>&1 || true' EXIT
             cd "${{ secrets.VPS_APP_DIR || '/opt/falah-asn' }}"
             podman compose pull app
-            podman compose up -d
+            podman compose up -d --no-deps postgres
+            podman rm -f falah-asn-app || true
+            podman compose up -d --no-deps app
             podman exec falah-asn-app bun run db:migrate
