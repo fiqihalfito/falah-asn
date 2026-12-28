@@ -19,9 +19,7 @@ services:
 
   app:
     profiles: ["prod"]
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/fiqihalfito/falah-asn:latest
     container_name: falah-asn-app
     restart: unless-stopped
     depends_on:
