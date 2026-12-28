@@ -1,0 +1,7 @@
+falahasn.id {
+	reverse_proxy app:3000
+}
+
+www.falahasn.id {
+	redir https://falahasn.id{uri} permanent
+}
