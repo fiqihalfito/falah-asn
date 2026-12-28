@@ -7,8 +7,10 @@ import {
   CPNS_SUBTOPICS,
   evaluatePassingGrade,
   isWithinGracePeriod,
+  PRACTICE_DEFAULTS,
   sortQuestionIdsByCategory,
   validateOptionScores,
+  validatePackageComposition,
   validateSkdPackageComposition,
   type PackageQuestionCandidate,
   type QuestionCategory,
@@ -349,5 +351,103 @@ describe("cpns-rules", () => {
     expect(regenTiu.counts).toEqual({ TWK: 15, TIU: 35, TKP: 45 });
     expect(regenTiu.selectedIds.filter((id) => id.startsWith("tkp-"))).toEqual(initialTkp);
     expect(regenTiu.shortfalls).toEqual({});
+  });
+
+  test("validatePackageComposition differentiates tryout_skd and practice modes", () => {
+    const exactSkd = { TWK: 30, TIU: 35, TKP: 45 };
+    const incomplete = { TWK: 20, TIU: 35, TKP: 45 };
+    const singleCategory = { TWK: 0, TIU: 10, TKP: 0 };
+    const aboveSkd = { TWK: 40, TIU: 50, TKP: 60 };
+    const empty = { TWK: 0, TIU: 0, TKP: 0 };
+
+    // tryout_skd delegates strictly to validateSkdPackageComposition
+    expect(validatePackageComposition(exactSkd, "published", "tryout_skd").valid).toBe(true);
+    expect(validatePackageComposition(incomplete, "published", "tryout_skd").valid).toBe(false);
+    expect(validatePackageComposition(incomplete, "draft", "tryout_skd").valid).toBe(true);
+    expect(validatePackageComposition(incomplete, "archived", "tryout_skd").valid).toBe(true);
+    expect(validatePackageComposition(aboveSkd, "draft", "tryout_skd").valid).toBe(false);
+
+    // practice allows any mix/count, requiring >= 1 only when published
+    expect(validatePackageComposition(empty, "draft", "practice").valid).toBe(true);
+    expect(validatePackageComposition(empty, "archived", "practice").valid).toBe(true);
+    const emptyPublished = validatePackageComposition(empty, "published", "practice");
+    expect(emptyPublished.valid).toBe(false);
+    if (!emptyPublished.valid) {
+      expect(emptyPublished.message.length).toBeGreaterThan(0);
+    }
+
+    for (const status of ["draft", "published", "archived"] as const) {
+      expect(validatePackageComposition(singleCategory, status, "practice").valid).toBe(true);
+      expect(validatePackageComposition(aboveSkd, status, "practice").valid).toBe(true);
+      expect(validatePackageComposition({ TWK: 4, TIU: 4, TKP: 4 }, status, "practice").valid).toBe(true);
+    }
+
+    expect(PRACTICE_DEFAULTS).toEqual({
+      durationMinutes: 30,
+      twkPassingGrade: 0,
+      tiuPassingGrade: 0,
+      tkpPassingGrade: 0,
+      enableAntiCheat: false,
+      enforceHardCutoff: false,
+      defaultQuotas: { TWK: 10, TIU: 10, TKP: 10 },
+    });
+  });
+
+  test("autoPickSkdQuestions supports custom quotas without truncating non-target categories", () => {
+    const pool: PackageQuestionCandidate[] = [];
+    for (let i = 1; i <= 35; i++) {
+      pool.push({
+        id: `twk-${i}`,
+        category: "TWK",
+        subtopic: CPNS_SUBTOPICS.TWK[i % CPNS_SUBTOPICS.TWK.length],
+        difficulty: "sedang",
+      });
+    }
+    for (let i = 1; i <= 12; i++) {
+      pool.push({
+        id: `tiu-${i}`,
+        category: "TIU",
+        subtopic: CPNS_SUBTOPICS.TIU[i % CPNS_SUBTOPICS.TIU.length],
+        difficulty: "sedang",
+      });
+    }
+    for (let i = 1; i <= 10; i++) {
+      pool.push({
+        id: `tkp-${i}`,
+        category: "TKP",
+        subtopic: CPNS_SUBTOPICS.TKP[i % CPNS_SUBTOPICS.TKP.length],
+        difficulty: "sedang",
+      });
+    }
+
+    // Custom quotas across all categories (including 0 quota for TWK)
+    const customMix = autoPickSkdQuestions({
+      pool,
+      quotas: { TWK: 0, TIU: 10, TKP: 5 },
+    });
+    expect(customMix.counts).toEqual({ TWK: 0, TIU: 10, TKP: 5 });
+    expect(customMix.shortfalls).toEqual({});
+
+    // Regenerating TIU with custom quota must NOT truncate non-target TWK (35 > 30 SKD limit and > 5 custom quota)
+    const allTwkIds = pool.filter((q) => q.category === "TWK").map((q) => q.id);
+    const allTiuIds = pool.filter((q) => q.category === "TIU").map((q) => q.id);
+    const tiuOnly = autoPickSkdQuestions({
+      pool,
+      existingSelectedIds: [...allTwkIds, ...allTiuIds],
+      categories: ["TIU"],
+      quotas: { TWK: 5, TIU: 5 },
+    });
+    expect(tiuOnly.counts).toEqual({ TWK: 35, TIU: 5, TKP: 0 });
+    expect(tiuOnly.selectedIds.filter((id) => id.startsWith("twk-"))).toEqual(allTwkIds);
+    expect(tiuOnly.shortfalls).toEqual({});
+
+    // Shortfall is calculated against custom quota
+    const shortfall = autoPickSkdQuestions({
+      pool,
+      categories: ["TIU"],
+      quotas: { TIU: 15 },
+    });
+    expect(shortfall.counts).toEqual({ TWK: 0, TIU: 12, TKP: 0 });
+    expect(shortfall.shortfalls).toEqual({ TIU: 3 });
   });
 });

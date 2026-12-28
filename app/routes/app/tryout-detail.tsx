@@ -61,6 +61,9 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   if (!pkg) {
     throw data("Paket tryout tidak ditemukan.", { status: 404 });
   }
+  if (pkg.mode === "practice") {
+    throw redirect(`/practice/${pkg.slug}`);
+  }
 
   const [qRows, existingAttempt] = await Promise.all([
     db

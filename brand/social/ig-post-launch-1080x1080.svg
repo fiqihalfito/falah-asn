@@ -8,6 +8,18 @@
       <stop offset="0%" stop-color="#2BB8A6" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#2BB8A6" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="ig-top-back" x1="13" y1="13" x2="51" y2="51" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E786E"/>
+      <stop offset="100%" stop-color="#095C54"/>
+    </linearGradient>
+    <linearGradient id="ig-top-front" x1="13" y1="13" x2="51" y2="51" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2BB8A6"/>
+      <stop offset="100%" stop-color="#0E786E"/>
+    </linearGradient>
+    <linearGradient id="ig-badge-bg" x1="0" y1="0" x2="224" y2="224" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#11877C"/>
+      <stop offset="100%" stop-color="#0A5E56"/>
+    </linearGradient>
   </defs>
   <rect width="1080" height="1080" fill="url(#ig-bg)"/>
   <rect width="1080" height="1080" fill="url(#ig-blob)"/>
@@ -17,25 +29,10 @@
 
   <!-- Top Header Brand Lockup -->
   <g transform="translate(92, 92) scale(0.95)">
-    
-    <defs>
-      <linearGradient id="ig-top-l" x1="8" y1="10" x2="28" y2="57.6" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#0E786E"/>
-        <stop offset="100%" stop-color="#095C54"/>
-      </linearGradient>
-      <linearGradient id="ig-top-r" x1="50" y1="23.8" x2="30" y2="57.6" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#2BB8A6"/>
-        <stop offset="100%" stop-color="#0E786E"/>
-      </linearGradient>
-      <linearGradient id="ig-top-f" x1="20.5" y1="21.8" x2="38" y2="46.8" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#138479"/>
-        <stop offset="100%" stop-color="#0C6A61"/>
-      </linearGradient>
-    </defs>
-    <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="url(#ig-top-l)"/>
-    <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="url(#ig-top-r)"/>
-    <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="url(#ig-top-f)"/>
-    <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#DFAA44"/>
+    <rect x="13" y="13" width="38" height="38" rx="7.5" fill="url(#ig-top-back)"/>
+    <rect x="13" y="13" width="38" height="38" rx="7.5" transform="rotate(45 32 32)" fill="url(#ig-top-front)"/>
+    <path d="M32 17 L42 35.5 L32 31 L22 35.5 Z" fill="#F7FAFB"/>
+    <rect x="28.3" y="37.3" width="7.4" height="7.4" rx="1.6" transform="rotate(45 32 41)" fill="#DFAA44"/>
   </g>
   <text x="164" y="128" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="30" font-weight="650" letter-spacing="-0.7" fill="#121E26">Falah ASN</text>
   <text x="166" y="148" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="500" letter-spacing="2.8" fill="#546572">SIMULASI CAT CPNS</text>
@@ -44,15 +41,14 @@
   <rect x="738" y="102" width="250" height="44" rx="22" fill="#0E786E" fill-opacity="0.1"/>
   <text x="863" y="130" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#0E786E">Standar KepmenPANRB</text>
 
-  <!-- Center Hero Emblem -->
+  <!-- Center Hero Emblem (Kompas Presisi Badge) -->
   <g transform="translate(428, 224)">
-    <rect width="224" height="224" rx="52" fill="#0E786E"/>
-    <g transform="translate(36, 38) scale(2.35)">
-      
-    <path d="M 14.5 10 L 38.6 10 L 35.9 16.2 L 15.2 16.2 C 14.6 16.2 14.2 16.6 14.2 17.2 L 14.2 33.4 C 14.2 41.3 19.6 47.0 27.8 51.0 L 27.8 57.6 C 16.4 52.4 8 44.6 8 33.8 L 8 16.5 C 8 12.9 10.9 10 14.5 10 Z" fill="#FFFFFF"/>
-    <path d="M 43.8 26.8 L 50 23.8 L 50 33.8 C 50 44.6 41.6 52.4 30.2 57.6 L 30.2 51.0 C 38.4 47.0 43.8 41.3 43.8 33.4 Z" fill="#FFFFFF" fill-opacity="0.93"/>
-    <path d="M 20.5 21.8 L 39.2 21.8 L 37.2 27.6 L 26.5 27.6 L 26.5 32.8 L 36.2 32.8 L 34.4 38.4 L 26.5 38.4 L 26.5 46.8 C 24.0 45.2 22.0 43.4 20.5 41.3 Z" fill="#FFFFFF"/>
-    <path d="M 47.5 3.5 Q 48.6 12.4 57.5 13.5 Q 48.6 14.6 47.5 23.5 Q 46.4 14.6 37.5 13.5 Q 46.4 12.4 47.5 3.5 Z" fill="#E7BA5E"/>
+    <rect width="224" height="224" rx="52" fill="url(#ig-badge-bg)"/>
+    <g transform="translate(36, 36) scale(2.38)">
+      <rect x="13" y="13" width="38" height="38" rx="7.5" fill="#FFFFFF" fill-opacity="0.28"/>
+      <rect x="13" y="13" width="38" height="38" rx="7.5" transform="rotate(45 32 32)" fill="#FFFFFF"/>
+      <path d="M32 17.5 L41.5 35.5 L32 31.2 L22.5 35.5 Z" fill="#0E786E"/>
+      <rect x="28.4" y="37.4" width="7.2" height="7.2" rx="1.5" transform="rotate(45 32 41)" fill="#E7BA5E"/>
     </g>
   </g>
 

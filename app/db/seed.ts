@@ -1,4 +1,4 @@
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and, or, sql } from "drizzle-orm";
 import { db, sqlClient } from "./index";
 import {
   attemptAnswers,
@@ -589,6 +589,13 @@ async function seed() {
   const fortyFiveMinutesLater = new Date(now.getTime() + 45 * 60 * 1000);
 
   // Passing grade proporsional untuk mini demo 24 soal (TWK 7=35, TIU 10=50, TKP 7=35)
+  const tiuSeedQuestions = SEED_QUESTIONS.filter((q) => q.category === "TIU");
+  const mixedShortQuestions = [
+    ...SEED_QUESTIONS.filter((q) => q.category === "TWK").slice(0, 4),
+    ...SEED_QUESTIONS.filter((q) => q.category === "TIU").slice(0, 4),
+    ...SEED_QUESTIONS.filter((q) => q.category === "TKP").slice(0, 4),
+  ];
+
   const demoPackages = [
     {
       id: "seed-pkg-batch-1",
@@ -610,6 +617,7 @@ async function seed() {
       enableAntiCheat: true,
       maxTabSwitches: 5,
       revealExplanationPolicy: "after_submit" as const,
+      questionList: SEED_QUESTIONS,
     },
     {
       id: "seed-pkg-batch-2",
@@ -631,10 +639,55 @@ async function seed() {
       enableAntiCheat: true,
       maxTabSwitches: 5,
       revealExplanationPolicy: "after_period_end" as const,
+      questionList: SEED_QUESTIONS,
+    },
+    {
+      id: "seed-pkg-practice-tiu",
+      slug: "latihan-tiu-numerik-figural",
+      title: "Latihan Khusus TIU — Verbal, Numerik & Figural",
+      description:
+        "Paket latihan fokus 10 soal TIU mencakup analogi, silogisme, analitis, berhitung, deret angka, perbandingan kuantitatif, dan figural. Boleh diulang kapan saja dengan pembahasan langsung.",
+      mode: "practice" as const,
+      status: "published" as const,
+      durationMinutes: 15,
+      twkPassingGrade: 0,
+      tiuPassingGrade: 0,
+      tkpPassingGrade: 0,
+      availableFrom: null,
+      availableUntil: null,
+      enforceHardCutoff: false,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      enableAntiCheat: false,
+      maxTabSwitches: 5,
+      revealExplanationPolicy: "after_submit" as const,
+      questionList: tiuSeedQuestions,
+    },
+    {
+      id: "seed-pkg-practice-mixed",
+      slug: "latihan-campuran-skd-ringkas",
+      title: "Latihan Ringkas Campuran TWK · TIU · TKP",
+      description:
+        "Pemanasan cepat 12 soal campuran (4 TWK, 4 TIU, dan 4 TKP) untuk menjaga ritme belajar harian tanpa batas periode dan tanpa leaderboard.",
+      mode: "practice" as const,
+      status: "published" as const,
+      durationMinutes: 20,
+      twkPassingGrade: 0,
+      tiuPassingGrade: 0,
+      tkpPassingGrade: 0,
+      availableFrom: null,
+      availableUntil: null,
+      enforceHardCutoff: false,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      enableAntiCheat: false,
+      maxTabSwitches: 5,
+      revealExplanationPolicy: "after_submit" as const,
+      questionList: mixedShortQuestions,
     },
   ];
 
-  for (const pkg of demoPackages) {
+  for (const { questionList, ...pkg } of demoPackages) {
     await db
       .insert(examPackages)
       .values({ ...pkg, createdById: adminUser?.id ?? null })
@@ -652,12 +705,12 @@ async function seed() {
       .where(eq(examPackages.slug, pkg.slug));
 
     if (savedPkg) {
-      for (let i = 0; i < SEED_QUESTIONS.length; i++) {
+      for (let i = 0; i < questionList.length; i++) {
         await db
           .insert(packageQuestions)
           .values({
             packageId: savedPkg.id,
-            questionId: SEED_QUESTIONS[i].id,
+            questionId: questionList[i].id,
             position: i + 1,
           })
           .onConflictDoNothing();
@@ -710,9 +763,12 @@ async function seed() {
         .select({ id: examAttempts.id })
         .from(examAttempts)
         .where(
-          and(
-            eq(examAttempts.userId, u.id),
-            eq(examAttempts.packageId, batch1.id),
+          or(
+            eq(examAttempts.id, run.id),
+            and(
+              eq(examAttempts.userId, u.id),
+              eq(examAttempts.packageId, batch1.id),
+            ),
           ),
         );
       if (existing.length > 0) continue;
@@ -770,38 +826,41 @@ async function seed() {
         batch1,
       );
 
-      await db.insert(examAttempts).values({
-        id: run.id,
-        userId: u.id,
-        packageId: batch1.id,
-        mode: "tryout_skd",
-        title: batch1.title,
-        status: "submitted",
-        startedAt,
-        endsAt,
-        submittedAt,
-        cutoffTruncated: false,
-        twkPassingGrade: batch1.twkPassingGrade,
-        tiuPassingGrade: batch1.tiuPassingGrade,
-        tkpPassingGrade: batch1.tkpPassingGrade,
-        enableAntiCheat: true,
-        maxTabSwitches: 5,
-        questionSnapshot: snapshot,
-        twkScore: evalResult.twkScore,
-        tiuScore: evalResult.tiuScore,
-        tkpScore: evalResult.tkpScore,
-        totalScore: evalResult.totalScore,
-        passedAll: evalResult.passedAll,
-        tabSwitchCount: run.tabSwitchCount,
-        flaggedCheat: run.tabSwitchCount > 5,
-        antiCheatEvents:
-          run.tabSwitchCount > 0
-            ? Array.from({ length: run.tabSwitchCount }, (_, i) => ({
-                type: "visibility_hidden" as const,
-                at: new Date(startedAt.getTime() + (i + 1) * 2 * 60 * 1000).toISOString(),
-              }))
-            : [],
-      });
+      await db
+        .insert(examAttempts)
+        .values({
+          id: run.id,
+          userId: u.id,
+          packageId: batch1.id,
+          mode: "tryout_skd",
+          title: batch1.title,
+          status: "submitted",
+          startedAt,
+          endsAt,
+          submittedAt,
+          cutoffTruncated: false,
+          twkPassingGrade: batch1.twkPassingGrade,
+          tiuPassingGrade: batch1.tiuPassingGrade,
+          tkpPassingGrade: batch1.tkpPassingGrade,
+          enableAntiCheat: true,
+          maxTabSwitches: 5,
+          questionSnapshot: snapshot,
+          twkScore: evalResult.twkScore,
+          tiuScore: evalResult.tiuScore,
+          tkpScore: evalResult.tkpScore,
+          totalScore: evalResult.totalScore,
+          passedAll: evalResult.passedAll,
+          tabSwitchCount: run.tabSwitchCount,
+          flaggedCheat: run.tabSwitchCount > 5,
+          antiCheatEvents:
+            run.tabSwitchCount > 0
+              ? Array.from({ length: run.tabSwitchCount }, (_, i) => ({
+                  type: "visibility_hidden" as const,
+                  at: new Date(startedAt.getTime() + (i + 1) * 2 * 60 * 1000).toISOString(),
+                }))
+              : [],
+        })
+        .onConflictDoNothing();
 
       await db.insert(attemptAnswers).values(answerRows).onConflictDoNothing();
     }

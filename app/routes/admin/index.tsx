@@ -34,7 +34,7 @@ export function meta(): Route.MetaDescriptors {
 }
 
 export async function loader() {
-  const [catCounts, [{ pkgCount }], [{ userCount }], [{ flaggedCount }], recentFlagged] =
+  const [catCounts, pkgCounts, [{ userCount }], [{ flaggedCount }], recentFlagged] =
     await Promise.all([
       db
         .select({
@@ -44,7 +44,13 @@ export async function loader() {
         .from(questions)
         .where(eq(questions.isActive, true))
         .groupBy(questions.category),
-      db.select({ pkgCount: sql<number>`count(*)::int` }).from(examPackages),
+      db
+        .select({
+          mode: examPackages.mode,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(examPackages)
+        .groupBy(examPackages.mode),
       db.select({ userCount: sql<number>`count(*)::int` }).from(users),
       db
         .select({ flaggedCount: sql<number>`count(*)::int` })
@@ -71,10 +77,14 @@ export async function loader() {
   const byCat = { TWK: 0, TIU: 0, TKP: 0 };
   for (const c of catCounts) byCat[c.category] = c.count;
 
+  const pkgByMode = { tryout_skd: 0, practice: 0 };
+  for (const p of pkgCounts) pkgByMode[p.mode] = p.count;
+
   return {
     byCat,
     totalQuestions: byCat.TWK + byCat.TIU + byCat.TKP,
-    pkgCount,
+    pkgCount: pkgByMode.tryout_skd + pkgByMode.practice,
+    pkgByMode,
     userCount,
     flaggedCount,
     recentFlagged: recentFlagged.map((r) => ({
@@ -85,8 +95,15 @@ export async function loader() {
 }
 
 export default function AdminIndexPage({ loaderData }: Route.ComponentProps) {
-  const { byCat, totalQuestions, pkgCount, userCount, flaggedCount, recentFlagged } =
-    loaderData;
+  const {
+    byCat,
+    totalQuestions,
+    pkgCount,
+    pkgByMode,
+    userCount,
+    flaggedCount,
+    recentFlagged,
+  } = loaderData;
 
   return (
     <div className="flex flex-col gap-6">
@@ -94,7 +111,7 @@ export default function AdminIndexPage({ loaderData }: Route.ComponentProps) {
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold tracking-tight">Ringkasan Administrator</h1>
           <p className="text-sm text-muted-foreground">
-            Kelola bank soal melalui alur impor &amp; review AI, paket Tryout SKD, dan pantau integritas sesi peserta.
+            Kelola bank soal melalui alur impor &amp; review AI, paket soal Tryout SKD &amp; Latihan, dan pantau integritas sesi peserta.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -129,13 +146,13 @@ export default function AdminIndexPage({ loaderData }: Route.ComponentProps) {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between">
-              Paket Tryout
+              Paket Soal
               <ClipboardListIcon className="size-4 text-muted-foreground" />
             </CardDescription>
             <CardTitle className="text-3xl tabular-nums">{pkgCount}</CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
-            Draft &amp; dipublikasikan
+            {pkgByMode.tryout_skd} Tryout · {pkgByMode.practice} Latihan
           </CardContent>
         </Card>
         <Card>

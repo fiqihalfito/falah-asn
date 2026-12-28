@@ -1,0 +1,1 @@
+CREATE INDEX "exam_packages_mode_status_window_idx" ON "exam_packages" ("mode","status","available_from","available_until");

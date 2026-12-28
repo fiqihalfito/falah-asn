@@ -1,0 +1,80 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "89b1c380-0e4b-4640-9e97-d5c9b5467cc2",
+  "prevIds": [
+    "375e0993-70ce-473d-acac-8c2b0ccf82d0"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "exam_packages",
+        "exam_packages_mode_status_window_idx"
+      ],
+      "writes": [
+        "s|idx|public.exam_packages_mode_status_window_idx",
+        "n|idx|public.exam_packages_mode_status_window_idx",
+        "e|idx|public.exam_packages_mode_status_window_idx",
+        "n|rel|public.exam_packages_mode_status_window_idx"
+      ],
+      "reads": [
+        "n|tbl|public.exam_packages",
+        "n|sch|public",
+        "n|col|public.exam_packages.mode",
+        "n|col|public.exam_packages.status",
+        "n|col|public.exam_packages.available_from",
+        "n|col|public.exam_packages.available_until"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "exam_packages",
+        "name": "exam_packages_mode_status_window_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "mode",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "available_from",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "available_until",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

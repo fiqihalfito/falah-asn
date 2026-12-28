@@ -58,6 +58,29 @@ function parseIdArray(raw: string): string[] {
   }
 }
 
+function parseQuotas(
+  raw: FormDataEntryValue | null,
+): Partial<Record<QuestionCategory, number>> | undefined {
+  if (typeof raw !== "string" || !raw.trim()) return undefined;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return undefined;
+    const record = parsed as Record<string, unknown>;
+    const result: Partial<Record<QuestionCategory, number>> = {};
+    for (const cat of QUESTION_CATEGORIES) {
+      const value = record[cat];
+      if (value === undefined || value === null || value === "") continue;
+      const num = Number(value);
+      if (Number.isFinite(num)) {
+        result[cat] = Math.max(0, Math.floor(num));
+      }
+    }
+    return Object.keys(result).length > 0 ? result : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const packageId = (url.searchParams.get("packageId") ?? "").trim();
@@ -157,6 +180,7 @@ export async function action({ request }: Route.ActionArgs) {
     ? rawDiff
     : "balanced";
   const existingSelectedIds = parseIdArray(String(formData.get("existingSelectedIds") ?? "[]"));
+  const quotas = parseQuotas(formData.get("quotas"));
 
   if (
     mode !== "all" &&
@@ -230,6 +254,7 @@ export async function action({ request }: Route.ActionArgs) {
     categories: targetCategories,
     avoidUsedInOtherPackages: avoidUsed,
     difficultyPreference,
+    quotas,
   });
 
   let selectedQuestions: QuestionSummary[] = [];

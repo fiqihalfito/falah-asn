@@ -77,7 +77,7 @@ export default function HistoryPage({ loaderData }: Route.ComponentProps) {
           Riwayat Ujian &amp; Latihan
         </h1>
         <p className="text-sm text-muted-foreground">
-          Seluruh hasil Tryout SKD dan sesi latihan topik Anda tersimpan rapi di sini.
+          Seluruh hasil Tryout SKD dan paket latihan Anda tersimpan rapi di sini.
         </p>
       </div>
 
@@ -89,7 +89,7 @@ export default function HistoryPage({ loaderData }: Route.ComponentProps) {
             </EmptyMedia>
             <EmptyTitle>Belum Ada Riwayat Pengerjaan</EmptyTitle>
             <EmptyDescription>
-              Mulai Tryout SKD atau Latihan Topik pertama Anda untuk memantau perkembangan nilai.
+              Mulai Tryout SKD atau Paket Latihan pertama Anda untuk memantau perkembangan nilai.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>

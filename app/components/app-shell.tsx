@@ -30,7 +30,7 @@ export { BrandLogo, BrandMark };
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
   { to: "/tryouts", label: "Tryout SKD", icon: ClipboardListIcon },
-  { to: "/practice", label: "Latihan Topik", icon: BookOpenCheckIcon },
+  { to: "/practice", label: "Latihan Soal", icon: BookOpenCheckIcon },
   { to: "/history", label: "Riwayat", icon: HistoryIcon },
 ];
 

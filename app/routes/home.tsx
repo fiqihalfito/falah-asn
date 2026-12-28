@@ -179,7 +179,7 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
                 render={<Link to={user ? "/practice" : "/login?next=/practice"} />}
                 nativeButton={false}
               >
-                Coba Latihan Per Topik
+                Coba Paket Latihan
               </Button>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-sm text-muted-foreground">
@@ -285,12 +285,12 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
                     Latihan Mandiri
                   </Badge>
                   <CardTitle className="pt-2 text-xl">
-                    Mulai Persiapan dengan Latihan Topik
+                    Mulai Persiapan dengan Paket Latihan
                   </CardTitle>
                   <CardDescription>
                     Saat ini belum ada periode tryout SKD yang sedang dibuka. Sambil menanti
-                    jadwal berikutnya, jaga konsistensi ikhtiarmu dengan berlatih per topik
-                    TWK, TIU, dan TKP.
+                    jadwal berikutnya, jaga konsistensi ikhtiarmu dengan mengerjakan paket
+                    latihan TWK, TIU, dan TKP.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-5 text-sm text-muted-foreground">
@@ -308,7 +308,7 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
                     render={<Link to={user ? "/practice" : "/login?next=/practice"} />}
                     nativeButton={false}
                   >
-                    Mulai Latihan Topik
+                    Mulai Latihan Soal
                     <ArrowRightIcon data-icon="inline-end" />
                   </Button>
                 </CardFooter>

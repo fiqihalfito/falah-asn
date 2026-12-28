@@ -152,6 +152,12 @@ export const examPackages = pgTable(
       t.availableFrom,
       t.availableUntil,
     ),
+    index("exam_packages_mode_status_window_idx").on(
+      t.mode,
+      t.status,
+      t.availableFrom,
+      t.availableUntil,
+    ),
   ],
 );
 

@@ -21,6 +21,7 @@ export default [
     route("tryouts/:slug", "routes/app/tryout-detail.tsx"),
     route("tryouts/:slug/leaderboard", "routes/app/tryout-leaderboard.tsx"),
     route("practice", "routes/app/practice.tsx"),
+    route("practice/:slug", "routes/app/practice-detail.tsx"),
     route("history", "routes/app/history.tsx"),
     route("results/:attemptId", "routes/app/result-detail.tsx"),
   ]),

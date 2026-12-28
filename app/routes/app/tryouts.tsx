@@ -96,7 +96,14 @@ export default function TryoutsPage({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
+        <Badge
+          variant="outline"
+          className="w-fit gap-1.5 border-primary/30 bg-primary/10 text-primary"
+        >
+          <TrophyIcon />
+          Simulasi Resmi CAT BKN · 1x Pengerjaan · Ber-Leaderboard
+        </Badge>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Tryout SKD CPNS
         </h1>
@@ -113,7 +120,7 @@ export default function TryoutsPage({ loaderData }: Route.ComponentProps) {
             </EmptyMedia>
             <EmptyTitle>Belum Ada Tryout Dipublikasikan</EmptyTitle>
             <EmptyDescription>
-              Silakan cek kembali nanti atau gunakan fitur Latihan Topik untuk mengasah kemampuan Anda.
+              Silakan cek kembali nanti atau gunakan fitur Latihan Soal untuk mengasah kemampuan Anda.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -129,7 +136,7 @@ export default function TryoutsPage({ loaderData }: Route.ComponentProps) {
             const nearEnd = minsLeft !== null && minsLeft > 0 && minsLeft < pkg.durationMinutes;
 
             return (
-              <Card key={pkg.id} className="flex flex-col">
+              <Card key={pkg.id} className="flex flex-col border-t-2 border-t-primary">
                 <CardHeader>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">

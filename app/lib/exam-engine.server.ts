@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "~/db";
 import {
   attemptAnswers,
@@ -19,6 +19,7 @@ import {
   evaluatePassingGrade,
   isWithinGracePeriod,
   shuffleArray,
+  type ExamMode,
   type OptionKey,
   type QuestionCategory,
   type QuestionDifficulty,
@@ -44,7 +45,7 @@ export async function startTryoutAttempt(params: {
     where: { slug: params.packageSlug },
   });
 
-  if (!pkg || pkg.status !== "published") {
+  if (!pkg || pkg.status !== "published" || pkg.mode !== "tryout_skd") {
     return {
       ok: false,
       code: "PACKAGE_NOT_FOUND",
@@ -171,6 +172,135 @@ export async function startTryoutAttempt(params: {
       ok: false,
       code: "START_FAILED",
       message: "Tidak dapat memulai sesi ujian. Silakan coba lagi.",
+    };
+  }
+}
+
+export async function startPracticePackageAttempt(params: {
+  userId: string;
+  packageSlug: string;
+}): Promise<{ ok: true; attemptId: string } | ExamActionError> {
+  const pkg = await db.query.examPackages.findFirst({
+    where: { slug: params.packageSlug },
+  });
+
+  if (!pkg || pkg.status !== "published" || pkg.mode !== "practice") {
+    return {
+      ok: false,
+      code: "PACKAGE_NOT_FOUND",
+      message: "Paket latihan tidak ditemukan atau belum dipublikasikan.",
+    };
+  }
+
+  const now = new Date();
+  const nowMs = now.getTime();
+
+  const inProgressRows = await db
+    .select({ id: examAttempts.id, endsAt: examAttempts.endsAt })
+    .from(examAttempts)
+    .where(
+      and(
+        eq(examAttempts.userId, params.userId),
+        eq(examAttempts.packageId, pkg.id),
+        eq(examAttempts.mode, "practice"),
+        eq(examAttempts.status, "in_progress"),
+      ),
+    )
+    .orderBy(desc(examAttempts.createdAt));
+
+  for (const existing of inProgressRows) {
+    if (existing.endsAt.getTime() > nowMs) {
+      return { ok: true, attemptId: existing.id };
+    }
+    await finalizeAttempt(existing.id, "expired");
+  }
+
+  if (pkg.availableFrom && nowMs < pkg.availableFrom.getTime()) {
+    return {
+      ok: false,
+      code: "NOT_STARTED_YET",
+      message: "Periode paket latihan ini belum dibuka.",
+    };
+  }
+  if (pkg.availableUntil && nowMs >= pkg.availableUntil.getTime()) {
+    return {
+      ok: false,
+      code: "PERIOD_ENDED",
+      message: "Periode paket latihan ini sudah berakhir.",
+    };
+  }
+
+  const links = await db
+    .select({
+      questionId: packageQuestions.questionId,
+      position: packageQuestions.position,
+      category: questions.category,
+    })
+    .from(packageQuestions)
+    .innerJoin(questions, eq(questions.id, packageQuestions.questionId))
+    .where(and(eq(packageQuestions.packageId, pkg.id), eq(questions.isActive, true)))
+    .orderBy(asc(packageQuestions.position));
+
+  if (links.length === 0) {
+    return {
+      ok: false,
+      code: "EMPTY_PACKAGE",
+      message: "Paket latihan ini belum memiliki soal aktif.",
+    };
+  }
+
+  // Kelompokkan urutan TWK -> TIU -> TKP, acak internal bila diaktifkan
+  const grouped = new Map<QuestionCategory, typeof links>();
+  for (const cat of ["TWK", "TIU", "TKP"] as QuestionCategory[]) {
+    const items = links.filter((l) => l.category === cat);
+    grouped.set(cat, pkg.shuffleQuestions ? shuffleArray(items) : items);
+  }
+
+  const ordered = (["TWK", "TIU", "TKP"] as QuestionCategory[]).flatMap(
+    (cat) => grouped.get(cat) ?? [],
+  );
+
+  const snapshot: AttemptQuestionSlot[] = ordered.map((item, idx) => ({
+    questionId: item.questionId,
+    order: idx + 1,
+    optionOrder: pkg.shuffleOptions ? shuffleArray(OPTION_KEYS) : [...OPTION_KEYS],
+  }));
+
+  const { endsAt, cutoffTruncated } = computeAttemptEndsAt({
+    startedAt: now,
+    durationMinutes: pkg.durationMinutes,
+    availableUntil: pkg.availableUntil,
+    enforceHardCutoff: pkg.enforceHardCutoff,
+  });
+
+  try {
+    const [created] = await db
+      .insert(examAttempts)
+      .values({
+        userId: params.userId,
+        packageId: pkg.id,
+        mode: "practice",
+        title: pkg.title,
+        status: "in_progress",
+        startedAt: now,
+        endsAt,
+        cutoffTruncated,
+        twkPassingGrade: pkg.twkPassingGrade,
+        tiuPassingGrade: pkg.tiuPassingGrade,
+        tkpPassingGrade: pkg.tkpPassingGrade,
+        enableAntiCheat: pkg.enableAntiCheat,
+        maxTabSwitches: pkg.maxTabSwitches,
+        questionSnapshot: snapshot,
+      })
+      .returning({ id: examAttempts.id });
+
+    return { ok: true, attemptId: created.id };
+  } catch (err) {
+    console.error("startPracticePackageAttempt error:", err);
+    return {
+      ok: false,
+      code: "START_FAILED",
+      message: "Tidak dapat memulai sesi latihan. Silakan coba lagi.",
     };
   }
 }
@@ -606,7 +736,10 @@ export async function loadActiveExamPayload(attemptId: string, userId: string) {
   };
 }
 
-export async function getLeaderboardForPackage(packageId: string) {
+export async function getPackageAttemptsForMonitoring(
+  packageId: string,
+  mode: ExamMode,
+) {
   const rows = await db
     .select({
       attemptId: examAttempts.id,
@@ -629,12 +762,20 @@ export async function getLeaderboardForPackage(packageId: string) {
     .where(
       and(
         eq(examAttempts.packageId, packageId),
-        eq(examAttempts.mode, "tryout_skd"),
+        eq(examAttempts.mode, mode),
         sql`${examAttempts.status} IN ('submitted', 'expired')`,
       ),
     );
 
-  rows.sort(compareLeaderboardEntries);
+  if (mode === "tryout_skd") {
+    rows.sort(compareLeaderboardEntries);
+  } else {
+    rows.sort((a, b) => {
+      const ta = a.submittedAt ? a.submittedAt.getTime() : 0;
+      const tb = b.submittedAt ? b.submittedAt.getTime() : 0;
+      return tb - ta;
+    });
+  }
 
   return rows.map((row, index) => {
     const durationSeconds =
@@ -647,4 +788,8 @@ export async function getLeaderboardForPackage(packageId: string) {
       durationSeconds,
     };
   });
+}
+
+export async function getLeaderboardForPackage(packageId: string) {
+  return getPackageAttemptsForMonitoring(packageId, "tryout_skd");
 }

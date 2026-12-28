@@ -32,7 +32,7 @@ const ADMIN_LINKS = [
   { to: "/admin", label: "Ringkasan", icon: LayoutDashboardIcon, exact: true },
   { to: "/admin/questions", label: "Bank Soal", icon: DatabaseIcon, exact: false },
   { to: "/admin/questions/import", label: "Impor & Review AI", icon: SparklesIcon, exact: true },
-  { to: "/admin/packages", label: "Paket Tryout", icon: ClipboardListIcon, exact: false },
+  { to: "/admin/packages", label: "Paket Soal", icon: ClipboardListIcon, exact: false },
 ];
 
 export function AdminShell({

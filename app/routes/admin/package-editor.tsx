@@ -9,6 +9,7 @@ import {
   type ShouldRevalidateFunctionArgs,
 } from "react-router";
 import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
+import { cn } from "cn";
 import type { Route } from "./+types/package-editor";
 import type {
   AutoPickApiResponse,
@@ -17,17 +18,19 @@ import type {
 } from "./package-questions-api";
 import { userContext } from "~/context.server";
 import { db } from "~/db";
-import { examPackages, packageQuestions, questions } from "~/db/schema";
+import { examAttempts, examPackages, packageQuestions, questions } from "~/db/schema";
 import {
   CPNS_DEFAULTS,
   CPNS_SUBTOPICS,
   DIFFICULTY_LABELS,
+  PRACTICE_DEFAULTS,
   QUESTION_CATEGORIES,
   SKD_QUOTAS,
   sortQuestionIdsByCategory,
-  validateSkdPackageComposition,
+  validatePackageComposition,
   type AutoPickSkdResult,
   type DifficultyPreference,
+  type ExamMode,
   type PackageStatus,
   type QuestionCategory,
   type RevealPolicy,
@@ -51,9 +54,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { Progress } from "~/components/ui/progress";
+import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import {
   Select,
   SelectContent,
@@ -69,18 +82,21 @@ import {
   AlertCircleIcon,
   AlertTriangleIcon,
   ArrowLeftIcon,
+  BookOpenCheckIcon,
   CheckCircle2Icon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronUpIcon,
   InfoIcon,
+  LockIcon,
   RefreshCwIcon,
   RotateCcwIcon,
   SaveIcon,
   SearchIcon,
   SparklesIcon,
   Trash2Icon,
+  TrophyIcon,
   XIcon,
 } from "lucide-react";
 
@@ -129,6 +145,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   if (!params.id) {
     return {
       existing: null,
+      attemptCount: 0,
       selectedQuestions: [] as QuestionSummary[],
       stockCounts,
       totalActiveQuestions,
@@ -138,18 +155,26 @@ export async function loader({ params }: Route.LoaderArgs) {
   const existing = await db.query.examPackages.findFirst({ where: { id: params.id } });
   if (!existing) throw data("Paket tidak ditemukan.", { status: 404 });
 
-  const selectedRows = await db
-    .select({
-      id: questions.id,
-      category: questions.category,
-      subtopic: questions.subtopic,
-      difficulty: questions.difficulty,
-      stem: questions.stem,
-    })
-    .from(packageQuestions)
-    .innerJoin(questions, eq(packageQuestions.questionId, questions.id))
-    .where(and(eq(packageQuestions.packageId, existing.id), eq(questions.isActive, true)))
-    .orderBy(asc(packageQuestions.position));
+  const [attemptStats, selectedRows] = await Promise.all([
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(examAttempts)
+      .where(eq(examAttempts.packageId, existing.id)),
+    db
+      .select({
+        id: questions.id,
+        category: questions.category,
+        subtopic: questions.subtopic,
+        difficulty: questions.difficulty,
+        stem: questions.stem,
+      })
+      .from(packageQuestions)
+      .innerJoin(questions, eq(packageQuestions.questionId, questions.id))
+      .where(and(eq(packageQuestions.packageId, existing.id), eq(questions.isActive, true)))
+      .orderBy(asc(packageQuestions.position)),
+  ]);
+
+  const attemptCount = attemptStats[0]?.count ?? 0;
 
   const usageMap = new Map<string, number>();
   if (selectedRows.length > 0) {
@@ -184,6 +209,7 @@ export async function loader({ params }: Route.LoaderArgs) {
       availableFromInput: toLocalDatetimeInput(existing.availableFrom),
       availableUntilInput: toLocalDatetimeInput(existing.availableUntil),
     },
+    attemptCount,
     selectedQuestions,
     stockCounts,
     totalActiveQuestions,
@@ -194,6 +220,33 @@ export async function action({ params, request, context }: Route.ActionArgs) {
   const user = context.get(userContext)!;
   const formData = await request.formData();
 
+  const rawMode = String(formData.get("mode") ?? "tryout_skd");
+  const requestedMode: ExamMode = rawMode === "practice" ? "practice" : "tryout_skd";
+  let mode: ExamMode = requestedMode;
+
+  if (params.id) {
+    const existing = await db.query.examPackages.findFirst({ where: { id: params.id } });
+    if (!existing) {
+      return data({ error: "Paket tidak ditemukan." }, { status: 404 });
+    }
+    const [attemptStat] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(examAttempts)
+      .where(eq(examAttempts.packageId, existing.id));
+    const attemptCount = attemptStat?.count ?? 0;
+    if (attemptCount > 0 && existing.mode !== requestedMode) {
+      return data(
+        {
+          error:
+            "Jenis paket tidak dapat diubah karena sudah memiliki riwayat pengerjaan peserta.",
+        },
+        { status: 409 },
+      );
+    }
+    mode = attemptCount > 0 ? existing.mode : requestedMode;
+  }
+
+  const defaults = mode === "practice" ? PRACTICE_DEFAULTS : CPNS_DEFAULTS;
   const title = String(formData.get("title") ?? "").trim();
   const slug = String(formData.get("slug") ?? "")
     .trim()
@@ -202,10 +255,22 @@ export async function action({ params, request, context }: Route.ActionArgs) {
     .replace(/^-|-$/g, "");
   const description = String(formData.get("description") ?? "").trim();
   const status = String(formData.get("status") ?? "draft") as PackageStatus;
-  const durationMinutes = Math.max(5, Number(formData.get("durationMinutes") ?? 100));
-  const twkPassingGrade = Math.max(0, Number(formData.get("twkPassingGrade") ?? 65));
-  const tiuPassingGrade = Math.max(0, Number(formData.get("tiuPassingGrade") ?? 80));
-  const tkpPassingGrade = Math.max(0, Number(formData.get("tkpPassingGrade") ?? 166));
+  const rawDuration = Number(formData.get("durationMinutes") ?? defaults.durationMinutes);
+  const durationMinutes = Number.isFinite(rawDuration)
+    ? Math.max(5, Math.floor(rawDuration))
+    : defaults.durationMinutes;
+  const rawTwk = Number(formData.get("twkPassingGrade") ?? defaults.twkPassingGrade);
+  const rawTiu = Number(formData.get("tiuPassingGrade") ?? defaults.tiuPassingGrade);
+  const rawTkp = Number(formData.get("tkpPassingGrade") ?? defaults.tkpPassingGrade);
+  const twkPassingGrade = Number.isFinite(rawTwk)
+    ? Math.max(0, Math.floor(rawTwk))
+    : defaults.twkPassingGrade;
+  const tiuPassingGrade = Number.isFinite(rawTiu)
+    ? Math.max(0, Math.floor(rawTiu))
+    : defaults.tiuPassingGrade;
+  const tkpPassingGrade = Number.isFinite(rawTkp)
+    ? Math.max(0, Math.floor(rawTkp))
+    : defaults.tkpPassingGrade;
   const rawFrom = String(formData.get("availableFrom") ?? "").trim();
   const rawUntil = String(formData.get("availableUntil") ?? "").trim();
   const availableFrom = rawFrom ? new Date(rawFrom) : null;
@@ -250,7 +315,7 @@ export async function action({ params, request, context }: Route.ActionArgs) {
     }
   }
 
-  const validation = validateSkdPackageComposition(counts, status);
+  const validation = validatePackageComposition(counts, status, mode);
   if (!validation.valid) {
     return data({ error: validation.message }, { status: 400 });
   }
@@ -260,8 +325,10 @@ export async function action({ params, request, context }: Route.ActionArgs) {
   const values = {
     slug,
     title,
-    description: description || "Paket simulasi SKD CPNS.",
-    mode: "tryout_skd" as const,
+    description:
+      description ||
+      (mode === "practice" ? "Paket latihan soal SKD CPNS." : "Paket simulasi SKD CPNS."),
+    mode,
     status,
     durationMinutes,
     twkPassingGrade,
@@ -310,6 +377,7 @@ export default function PackageEditorPage({
 }: Route.ComponentProps) {
   const {
     existing,
+    attemptCount,
     selectedQuestions: initialSelectedQuestions,
     stockCounts,
     totalActiveQuestions,
@@ -320,7 +388,23 @@ export default function PackageEditorPage({
   const isAutoPicking = autoPickFetcher.state !== "idle";
   const lastAppliedAutoPickRef = useRef<AutoPickApiResponse | undefined>(undefined);
 
+  const isModeLocked = Boolean(existing && attemptCount > 0);
+  const [mode, setMode] = useState<ExamMode>(existing?.mode ?? "tryout_skd");
+  const isPractice = mode === "practice";
+
   const [status, setStatus] = useState<PackageStatus>(existing?.status ?? "published");
+  const [durationMinutes, setDurationMinutes] = useState(
+    String(existing?.durationMinutes ?? CPNS_DEFAULTS.durationMinutes),
+  );
+  const [twkPassingGrade, setTwkPassingGrade] = useState(
+    String(existing?.twkPassingGrade ?? CPNS_DEFAULTS.twkPassingGrade),
+  );
+  const [tiuPassingGrade, setTiuPassingGrade] = useState(
+    String(existing?.tiuPassingGrade ?? CPNS_DEFAULTS.tiuPassingGrade),
+  );
+  const [tkpPassingGrade, setTkpPassingGrade] = useState(
+    String(existing?.tkpPassingGrade ?? CPNS_DEFAULTS.tkpPassingGrade),
+  );
   const [revealPolicy, setRevealPolicy] = useState<RevealPolicy>(
     existing?.revealExplanationPolicy ?? "after_submit",
   );
@@ -337,6 +421,14 @@ export default function PackageEditorPage({
   const [selectedQuestions, setSelectedQuestions] = useState<QuestionSummary[]>(
     initialSelectedQuestions,
   );
+  const [targetQuotas, setTargetQuotas] = useState<Record<QuestionCategory, number>>(() => {
+    if (existing?.mode === "practice") {
+      const init: Record<QuestionCategory, number> = { TWK: 0, TIU: 0, TKP: 0 };
+      for (const q of initialSelectedQuestions) init[q.category]++;
+      return init;
+    }
+    return { ...PRACTICE_DEFAULTS.defaultQuotas };
+  });
 
   // Auto-builder preferences & feedback
   const [avoidUsed, setAvoidUsed] = useState(true);
@@ -404,21 +496,69 @@ export default function PackageEditorPage({
     return orderedSelectedQuestions.filter((q) => q.category === selectedCategoryFilter);
   }, [orderedSelectedQuestions, selectedCategoryFilter]);
 
+  const activeQuotas: Record<QuestionCategory, number> = isPractice
+    ? targetQuotas
+    : SKD_QUOTAS;
+  const totalTargetQuestions =
+    activeQuotas.TWK + activeQuotas.TIU + activeQuotas.TKP;
+
   const isExactSkd =
     pickedCounts.TWK === SKD_QUOTAS.TWK &&
     pickedCounts.TIU === SKD_QUOTAS.TIU &&
     pickedCounts.TKP === SKD_QUOTAS.TKP;
+  const isPracticeTargetMet = QUESTION_CATEGORIES.every(
+    (cat) => pickedCounts[cat] >= targetQuotas[cat],
+  );
 
-  const compositionValidation = validateSkdPackageComposition(pickedCounts, status);
+  const compositionValidation = validatePackageComposition(pickedCounts, status, mode);
+
+  const handleModeChange = (nextMode: ExamMode) => {
+    if (isModeLocked || nextMode === mode) return;
+    setMode(nextMode);
+    setLastAutoPick(null);
+    setAutoPickError(null);
+
+    if (!existing) {
+      if (nextMode === "practice") {
+        setDurationMinutes(String(PRACTICE_DEFAULTS.durationMinutes));
+        setTwkPassingGrade(String(PRACTICE_DEFAULTS.twkPassingGrade));
+        setTiuPassingGrade(String(PRACTICE_DEFAULTS.tiuPassingGrade));
+        setTkpPassingGrade(String(PRACTICE_DEFAULTS.tkpPassingGrade));
+        setEnforceHardCutoff(PRACTICE_DEFAULTS.enforceHardCutoff);
+        setEnableAntiCheat(PRACTICE_DEFAULTS.enableAntiCheat);
+        setRevealPolicy("after_submit");
+        setTargetQuotas({ ...PRACTICE_DEFAULTS.defaultQuotas });
+      } else {
+        setDurationMinutes(String(CPNS_DEFAULTS.durationMinutes));
+        setTwkPassingGrade(String(CPNS_DEFAULTS.twkPassingGrade));
+        setTiuPassingGrade(String(CPNS_DEFAULTS.tiuPassingGrade));
+        setTkpPassingGrade(String(CPNS_DEFAULTS.tkpPassingGrade));
+        setEnforceHardCutoff(true);
+        setEnableAntiCheat(true);
+        setRevealPolicy("after_submit");
+      }
+    }
+  };
+
+  const handleTargetQuotaChange = (cat: QuestionCategory, rawValue: string) => {
+    const stock = stockCounts[cat];
+    const parsed = rawValue === "" ? 0 : Number(rawValue);
+    const sanitized = Number.isFinite(parsed)
+      ? Math.max(0, Math.min(stock, Math.floor(parsed)))
+      : 0;
+    setTargetQuotas((prev) => ({ ...prev, [cat]: sanitized }));
+  };
 
   const togglePick = (target: QuestionSummary) => {
     setSelectedQuestions((prev) => {
       if (prev.some((q) => q.id === target.id)) {
         return prev.filter((q) => q.id !== target.id);
       }
-      const currentCategoryCount = prev.filter((q) => q.category === target.category).length;
-      if (currentCategoryCount >= SKD_QUOTAS[target.category]) {
-        return prev;
+      if (mode === "tryout_skd") {
+        const currentCategoryCount = prev.filter((q) => q.category === target.category).length;
+        if (currentCategoryCount >= SKD_QUOTAS[target.category]) {
+          return prev;
+        }
       }
       return [...prev, target];
     });
@@ -429,17 +569,20 @@ export default function PackageEditorPage({
   };
 
   const submitAutoPick = (
-    mode: "all" | "fill_missing" | "fill_category" | "regenerate_category",
+    pickMode: "all" | "fill_missing" | "fill_category" | "regenerate_category",
     category?: QuestionCategory,
   ) => {
     setAutoPickError(null);
     const formData = new FormData();
-    formData.set("mode", mode);
+    formData.set("mode", pickMode);
     if (category) formData.set("category", category);
     if (existing?.id) formData.set("packageId", existing.id);
     formData.set("avoidUsed", String(avoidUsed));
     formData.set("difficultyPref", difficultyPref);
     formData.set("existingSelectedIds", JSON.stringify(orderedPickedIds));
+    if (isPractice) {
+      formData.set("quotas", JSON.stringify(targetQuotas));
+    }
 
     autoPickFetcher.submit(formData, {
       method: "post",
@@ -471,9 +614,9 @@ export default function PackageEditorPage({
       (cat) => (lastAutoPick.shortfalls[cat] ?? 0) > 0,
     ).map(
       (cat) =>
-        `${cat} kurang ${lastAutoPick.shortfalls[cat]} soal (stok ${stockCounts[cat]}/${SKD_QUOTAS[cat]})`,
+        `${cat} kurang ${lastAutoPick.shortfalls[cat]} soal (stok ${stockCounts[cat]}/${activeQuotas[cat]})`,
     );
-  }, [lastAutoPick, stockCounts]);
+  }, [lastAutoPick, stockCounts, activeQuotas]);
 
   const statusItems = [
     { label: "Draft", value: "draft" },
@@ -501,15 +644,17 @@ export default function PackageEditorPage({
         nativeButton={false}
       >
         <ArrowLeftIcon data-icon="inline-start" />
-        Kembali ke Paket Tryout
+        Kembali ke Paket Soal
       </Button>
 
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
-          {existing ? "Edit Paket Tryout" : "Buat Paket Tryout Baru"}
+          {existing ? "Edit Paket Soal" : "Buat Paket Soal Baru"}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Konfigurasi periode, passing grade dinamis sesuai KepmenPANRB, kebijakan pembahasan, dan penyusunan soal otomatis standar SKD (30 TWK · 35 TIU · 45 TKP).
+          {isPractice
+            ? "Konfigurasi paket latihan fleksibel: durasi bebas, passing grade opsional (0/0/0), serta jumlah soal & kategori sesuai target."
+            : "Konfigurasi periode, passing grade dinamis sesuai KepmenPANRB, kebijakan pembahasan, dan penyusunan soal otomatis standar SKD (30 TWK · 35 TIU · 45 TKP)."}
         </p>
       </div>
 
@@ -522,6 +667,7 @@ export default function PackageEditorPage({
       )}
 
       <Form method="post" className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <input type="hidden" name="mode" value={mode} />
         <input type="hidden" name="status" value={status} />
         <input type="hidden" name="revealExplanationPolicy" value={revealPolicy} />
         <input type="hidden" name="enforceHardCutoff" value={String(enforceHardCutoff)} />
@@ -531,6 +677,67 @@ export default function PackageEditorPage({
         {orderedPickedIds.map((id) => (
           <input key={id} type="hidden" name="questionIds" value={id} />
         ))}
+
+        <Card className="xl:col-span-12">
+          <CardContent>
+            <FieldSet>
+              <FieldLegend variant="legend">Jenis Paket Soal</FieldLegend>
+              <FieldDescription>
+                {existing
+                  ? "Mode menentukan aturan kuota soal, passing grade, pengulangan pengerjaan, serta leaderboard."
+                  : "Memilih jenis paket akan otomatis menerapkan nilai default yang sesuai (tetap dapat disesuaikan manual)."}
+              </FieldDescription>
+              <Field data-disabled={isModeLocked ? true : undefined}>
+                <RadioGroup
+                  value={mode}
+                  disabled={isModeLocked}
+                  onValueChange={(v) => {
+                    if (v === "tryout_skd" || v === "practice") {
+                      handleModeChange(v);
+                    }
+                  }}
+                  className="grid-cols-1 gap-3 md:grid-cols-2"
+                >
+                  <FieldLabel htmlFor="mode-tryout-skd">
+                    <Field orientation="horizontal">
+                      <FieldContent>
+                        <FieldTitle>
+                          <TrophyIcon className="size-4 text-primary" />
+                          Tryout SKD (Resmi)
+                        </FieldTitle>
+                        <FieldDescription>
+                          100 mnt, PG 65/80/166, wajib 110 soal (30 TWK · 35 TIU · 45 TKP) saat publish, 1x pengerjaan, leaderboard aktif, pantau tab aktif.
+                        </FieldDescription>
+                      </FieldContent>
+                      <RadioGroupItem value="tryout_skd" id="mode-tryout-skd" />
+                    </Field>
+                  </FieldLabel>
+                  <FieldLabel htmlFor="mode-practice">
+                    <Field orientation="horizontal">
+                      <FieldContent>
+                        <FieldTitle>
+                          <BookOpenCheckIcon className="size-4 text-info" />
+                          Paket Latihan (Fleksibel)
+                        </FieldTitle>
+                        <FieldDescription>
+                          30 mnt, PG opsional (0/0/0), jumlah soal &amp; kategori bebas, boleh diulang, tanpa leaderboard, pantau tab nonaktif default.
+                        </FieldDescription>
+                      </FieldContent>
+                      <RadioGroupItem value="practice" id="mode-practice" />
+                    </Field>
+                  </FieldLabel>
+                </RadioGroup>
+                {isModeLocked && (
+                  <FieldDescription className="flex items-center gap-1.5 pt-1">
+                    <LockIcon className="size-3.5 shrink-0" />
+                    Jenis paket tidak dapat diubah karena sudah memiliki{" "}
+                    <strong>{attemptCount}</strong> riwayat pengerjaan peserta.
+                  </FieldDescription>
+                )}
+              </Field>
+            </FieldSet>
+          </CardContent>
+        </Card>
 
         <div className="flex flex-col gap-6 xl:col-span-6">
           <Card>
@@ -622,7 +829,8 @@ export default function PackageEditorPage({
                       name="durationMinutes"
                       type="number"
                       min={5}
-                      defaultValue={existing?.durationMinutes ?? CPNS_DEFAULTS.durationMinutes}
+                      value={durationMinutes}
+                      onChange={(e) => setDurationMinutes(e.target.value)}
                     />
                   </Field>
                   <Field>
@@ -631,7 +839,9 @@ export default function PackageEditorPage({
                       id="twkPassingGrade"
                       name="twkPassingGrade"
                       type="number"
-                      defaultValue={existing?.twkPassingGrade ?? CPNS_DEFAULTS.twkPassingGrade}
+                      min={0}
+                      value={twkPassingGrade}
+                      onChange={(e) => setTwkPassingGrade(e.target.value)}
                     />
                   </Field>
                   <Field>
@@ -640,7 +850,9 @@ export default function PackageEditorPage({
                       id="tiuPassingGrade"
                       name="tiuPassingGrade"
                       type="number"
-                      defaultValue={existing?.tiuPassingGrade ?? CPNS_DEFAULTS.tiuPassingGrade}
+                      min={0}
+                      value={tiuPassingGrade}
+                      onChange={(e) => setTiuPassingGrade(e.target.value)}
                     />
                   </Field>
                   <Field>
@@ -649,10 +861,17 @@ export default function PackageEditorPage({
                       id="tkpPassingGrade"
                       name="tkpPassingGrade"
                       type="number"
-                      defaultValue={existing?.tkpPassingGrade ?? CPNS_DEFAULTS.tkpPassingGrade}
+                      min={0}
+                      value={tkpPassingGrade}
+                      onChange={(e) => setTkpPassingGrade(e.target.value)}
                     />
                   </Field>
                 </div>
+                {isPractice && (
+                  <p className="text-xs text-muted-foreground">
+                    Isi semua passing grade dengan 0 untuk menonaktifkan syarat kelulusan pada paket latihan.
+                  </p>
+                )}
 
                 <Field>
                   <FieldLabel>Kebijakan Pembukaan Pembahasan</FieldLabel>
@@ -742,32 +961,60 @@ export default function PackageEditorPage({
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <CardTitle className="text-base">
-                    Penyusunan Soal Standar SKD ({selectedQuestions.length}/{CPNS_DEFAULTS.totalQuestions})
+                    {isPractice
+                      ? `Penyusunan Soal Latihan (${selectedQuestions.length} soal terpilih)`
+                      : `Penyusunan Soal Standar SKD (${selectedQuestions.length}/${CPNS_DEFAULTS.totalQuestions})`}
                   </CardTitle>
                   <CardDescription>
-                    Batas resmi: TWK {SKD_QUOTAS.TWK} · TIU {SKD_QUOTAS.TIU} · TKP {SKD_QUOTAS.TKP} (urutan tersimpan otomatis TWK → TIU → TKP)
+                    {isPractice
+                      ? `Target fleksibel: TWK ${targetQuotas.TWK} · TIU ${targetQuotas.TIU} · TKP ${targetQuotas.TKP} (urutan tersimpan otomatis TWK → TIU → TKP)`
+                      : `Batas resmi: TWK ${SKD_QUOTAS.TWK} · TIU ${SKD_QUOTAS.TIU} · TKP ${SKD_QUOTAS.TKP} (urutan tersimpan otomatis TWK → TIU → TKP)`}
                   </CardDescription>
                 </div>
-                <Badge variant={isExactSkd ? "default" : "secondary"}>
-                  {isExactSkd ? (
-                    <>
-                      <CheckCircle2Icon data-icon="inline-start" />
-                      Sesuai Standar SKD
-                    </>
-                  ) : (
-                    `Kurang ${Math.max(0, CPNS_DEFAULTS.totalQuestions - selectedQuestions.length)} soal`
-                  )}
-                </Badge>
+                {isPractice ? (
+                  <Badge
+                    variant={
+                      selectedQuestions.length > 0 && compositionValidation.valid
+                        ? "default"
+                        : "secondary"
+                    }
+                  >
+                    {selectedQuestions.length > 0 && compositionValidation.valid ? (
+                      <>
+                        <CheckCircle2Icon data-icon="inline-start" />
+                        {selectedQuestions.length} Soal Siap
+                      </>
+                    ) : (
+                      "Belum Ada Soal"
+                    )}
+                  </Badge>
+                ) : (
+                  <Badge variant={isExactSkd ? "default" : "secondary"}>
+                    {isExactSkd ? (
+                      <>
+                        <CheckCircle2Icon data-icon="inline-start" />
+                        Sesuai Standar SKD
+                      </>
+                    ) : (
+                      `Kurang ${Math.max(0, CPNS_DEFAULTS.totalQuestions - selectedQuestions.length)} soal`
+                    )}
+                  </Badge>
+                )}
               </div>
 
               {/* 3 Category Progress Cards */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {QUESTION_CATEGORIES.map((cat) => {
                   const count = pickedCounts[cat];
-                  const quota = SKD_QUOTAS[cat];
+                  const quota = activeQuotas[cat];
                   const stock = stockCounts[cat];
-                  const pct = Math.min(100, Math.round((count / quota) * 100));
-                  const isFull = count >= quota;
+                  const pct =
+                    quota > 0
+                      ? Math.min(100, Math.round((count / quota) * 100))
+                      : count > 0
+                        ? 100
+                        : 0;
+                  const isFull = quota > 0 && count >= quota;
                   return (
                     <div
                       key={cat}
@@ -775,20 +1022,41 @@ export default function PackageEditorPage({
                     >
                       <div className="flex items-center justify-between gap-1">
                         <span className="text-sm font-semibold">{cat}</span>
-                        <span className="text-xs font-medium tabular-nums text-muted-foreground">
+                        <span className="text-xs font-medium text-muted-foreground tabular-nums">
                           {count}/{quota}
                         </span>
                       </div>
+                      {isPractice && (
+                        <div className="flex items-center justify-between gap-2">
+                          <label
+                            htmlFor={`target-${cat}`}
+                            className="text-[11px] text-muted-foreground"
+                          >
+                            Target
+                          </label>
+                          <Input
+                            id={`target-${cat}`}
+                            type="number"
+                            min={0}
+                            max={stock}
+                            value={String(targetQuotas[cat])}
+                            onChange={(e) => handleTargetQuotaChange(cat, e.target.value)}
+                            className="h-7 w-20 text-right text-xs tabular-nums"
+                          />
+                        </div>
+                      )}
                       <Progress value={pct} />
                       <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                         <span>Stok: {stock}</span>
-                        {stock < quota ? (
-                          <span className="font-medium text-amber-600 dark:text-amber-400">
+                        {quota === 0 && isPractice ? (
+                          <span>Opsional</span>
+                        ) : stock < quota ? (
+                          <span className="font-medium text-warning-ink">
                             Kurang {quota - stock}
                           </span>
                         ) : isFull ? (
-                          <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                            Penuh
+                          <span className="font-medium text-success">
+                            {isPractice ? "Tercapai" : "Penuh"}
                           </span>
                         ) : (
                           <span>Sisa {quota - count}</span>
@@ -799,7 +1067,12 @@ export default function PackageEditorPage({
                           type="button"
                           size="xs"
                           variant="outline"
-                          disabled={isFull || stock === 0 || isAutoPicking}
+                          disabled={
+                            isFull ||
+                            (isPractice && quota === 0) ||
+                            stock === 0 ||
+                            isAutoPicking
+                          }
                           onClick={() => handleFillCategory(cat)}
                         >
                           Lengkapi
@@ -808,7 +1081,11 @@ export default function PackageEditorPage({
                           type="button"
                           size="xs"
                           variant="outline"
-                          disabled={stock === 0 || isAutoPicking}
+                          disabled={
+                            stock === 0 ||
+                            (isPractice && quota === 0) ||
+                            isAutoPicking
+                          }
                           onClick={() => handleRegenerateCategory(cat)}
                         >
                           <RefreshCwIcon data-icon="inline-start" />
@@ -874,7 +1151,11 @@ export default function PackageEditorPage({
                     type="button"
                     size="sm"
                     onClick={handleAutoBuildAll}
-                    disabled={totalActiveQuestions === 0 || isAutoPicking}
+                    disabled={
+                      totalActiveQuestions === 0 ||
+                      (isPractice && totalTargetQuestions === 0) ||
+                      isAutoPicking
+                    }
                   >
                     {isAutoPicking ? (
                       <Spinner data-icon="inline-start" />
@@ -883,13 +1164,19 @@ export default function PackageEditorPage({
                     )}
                     {isAutoPicking
                       ? "Menyusun..."
-                      : `Otomatis Susun ${CPNS_DEFAULTS.totalQuestions} Soal`}
+                      : `Otomatis Susun ${totalTargetQuestions} Soal`}
                   </Button>
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    disabled={isExactSkd || totalActiveQuestions === 0 || isAutoPicking}
+                    disabled={
+                      (isPractice
+                        ? totalTargetQuestions === 0 || isPracticeTargetMet
+                        : isExactSkd) ||
+                      totalActiveQuestions === 0 ||
+                      isAutoPicking
+                    }
                     onClick={handleFillMissingAll}
                   >
                     <RotateCcwIcon data-icon="inline-start" />
@@ -1066,7 +1353,11 @@ export default function PackageEditorPage({
               ) : (
                 <SaveIcon data-icon="inline-start" />
               )}
-              {isSaving ? "Menyimpan..." : "Simpan Paket Tryout"}
+              {isSaving
+                ? "Menyimpan..."
+                : isPractice
+                  ? "Simpan Paket Latihan"
+                  : "Simpan Paket Tryout"}
             </Button>
           </div>
         </div>
@@ -1076,6 +1367,8 @@ export default function PackageEditorPage({
         open={pickerOpen}
         onOpenChange={setPickerOpen}
         packageId={existing?.id}
+        mode={mode}
+        targetQuotas={activeQuotas}
         pickedIds={pickedIds}
         pickedCounts={pickedCounts}
         onTogglePick={togglePick}
@@ -1088,6 +1381,8 @@ interface QuestionBankPickerDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   packageId?: string;
+  mode: ExamMode;
+  targetQuotas: Record<QuestionCategory, number>;
   pickedIds: ReadonlySet<string>;
   pickedCounts: Record<QuestionCategory, number>;
   onTogglePick: (question: QuestionSummary) => void;
@@ -1097,6 +1392,8 @@ function QuestionBankPickerDialog({
   open,
   onOpenChange,
   packageId,
+  mode,
+  targetQuotas,
   pickedIds,
   pickedCounts,
   onTogglePick,
@@ -1165,16 +1462,22 @@ function QuestionBankPickerDialog({
         <DialogHeader className="gap-2 pr-8">
           <DialogTitle>Pilih Soal dari Bank Soal</DialogTitle>
           <DialogDescription>
-            Cari dan pilih soal secara bertahap. Checkbox terkunci otomatis saat kuota kategori penuh — lepas centang salah satu soal untuk menukar.
+            {mode === "practice"
+              ? "Cari dan pilih soal secara bebas tanpa batasan kuota SKD."
+              : "Cari dan pilih soal secara bertahap. Checkbox terkunci otomatis saat kuota kategori penuh — lepas centang salah satu soal untuk menukar."}
           </DialogDescription>
           <div className="flex flex-wrap gap-1.5 pt-1">
             {QUESTION_CATEGORIES.map((cat) => {
               const count = pickedCounts[cat];
-              const quota = SKD_QUOTAS[cat];
-              const isFull = count >= quota;
+              const quota = targetQuotas[cat];
+              const isFull = mode === "tryout_skd" && count >= quota;
               return (
                 <Badge key={cat} variant={isFull ? "default" : "secondary"} className="tabular-nums">
-                  {cat} {count}/{quota}
+                  {mode === "practice"
+                    ? quota > 0
+                      ? `${cat} ${count}/${quota}`
+                      : `${cat} ${count}`
+                    : `${cat} ${count}/${quota}`}
                 </Badge>
               );
             })}
@@ -1248,20 +1551,23 @@ function QuestionBankPickerDialog({
               Tidak ada soal yang sesuai filter saat ini.
             </div>
           ) : (
-            <div className={`flex flex-col gap-2 ${isLoading ? "opacity-60" : ""}`}>
+            <div className={cn("flex flex-col gap-2", isLoading && "opacity-60")}>
               {items.map((q) => {
                 const checked = pickedIds.has(q.id);
-                const categoryFull = pickedCounts[q.category] >= SKD_QUOTAS[q.category];
+                const categoryFull =
+                  mode === "tryout_skd" && pickedCounts[q.category] >= SKD_QUOTAS[q.category];
                 const locked = !checked && categoryFull;
 
                 return (
                   <label
                     key={q.id}
-                    className={`flex items-start gap-3 rounded-lg border p-3 text-sm transition-colors ${
+                    className={cn(
+                      "flex items-start gap-3 rounded-lg border p-3 text-sm transition-colors",
                       locked
                         ? "cursor-not-allowed opacity-55"
-                        : "cursor-pointer hover:bg-muted/40"
-                    } ${checked ? "border-primary/40 bg-primary/5" : ""}`}
+                        : "cursor-pointer hover:bg-muted/40",
+                      checked && "border-primary/40 bg-primary/5",
+                    )}
                   >
                     <Checkbox
                       checked={checked}

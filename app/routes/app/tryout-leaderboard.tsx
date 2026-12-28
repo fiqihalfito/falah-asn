@@ -46,6 +46,9 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   if (!pkg) {
     throw data("Paket tryout tidak ditemukan.", { status: 404 });
   }
+  if (pkg.mode !== "tryout_skd") {
+    throw data("Leaderboard hanya tersedia untuk paket Tryout SKD.", { status: 404 });
+  }
 
   const rows = await getLeaderboardForPackage(pkg.id);
 

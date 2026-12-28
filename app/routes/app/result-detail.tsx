@@ -231,7 +231,7 @@ export default function ResultDetailPage({ loaderData }: Route.ComponentProps) {
           Riwayat Ujian
         </Button>
         <div className="flex items-center gap-2">
-          {packageSlug && (
+          {attempt.mode === "tryout_skd" && packageSlug && (
             <Button
               variant="outline"
               size="sm"
@@ -243,7 +243,11 @@ export default function ResultDetailPage({ loaderData }: Route.ComponentProps) {
             </Button>
           )}
           {attempt.mode === "practice" && (
-            <Button size="sm" render={<Link to="/practice" />} nativeButton={false}>
+            <Button
+              size="sm"
+              render={<Link to={packageSlug ? `/practice/${packageSlug}` : "/practice"} />}
+              nativeButton={false}
+            >
               <RefreshCwIcon data-icon="inline-start" />
               Latihan Lagi
             </Button>
@@ -262,8 +266,15 @@ export default function ResultDetailPage({ loaderData }: Route.ComponentProps) {
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant={attempt.mode === "tryout_skd" ? "default" : "secondary"}>
-                {attempt.mode === "tryout_skd" ? "Tryout SKD" : "Latihan Topik"}
+              <Badge
+                variant={attempt.mode === "tryout_skd" ? "default" : "outline"}
+                className={
+                  attempt.mode === "practice"
+                    ? "border-info/30 bg-info/10 text-info"
+                    : undefined
+                }
+              >
+                {attempt.mode === "tryout_skd" ? "Tryout SKD" : "Latihan Soal"}
               </Badge>
               {attempt.mode === "tryout_skd" &&
                 (attempt.passedAll ? (
@@ -315,8 +326,8 @@ export default function ResultDetailPage({ loaderData }: Route.ComponentProps) {
           </div>
         </CardHeader>
 
-        <CardContent className="grid grid-cols-1 gap-4 border-t pt-5 md:grid-cols-3">
-          {[
+        {(() => {
+          const breakdownItems = [
             {
               code: "TWK",
               score: attempt.twkScore,
@@ -335,33 +346,45 @@ export default function ResultDetailPage({ loaderData }: Route.ComponentProps) {
               pg: attempt.tkpPassingGrade,
               max: maxByCategory.TKP,
             },
-          ].map((s) => {
-            const passed = attempt.mode === "practice" ? true : s.score >= s.pg;
-            const pct = s.max > 0 ? Math.min(100, Math.round((s.score / s.max) * 100)) : 0;
-            return (
-              <div key={s.code} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold">{s.code}</span>
-                  {attempt.mode === "tryout_skd" && (
-                    <Badge
-                      variant={passed ? "secondary" : "destructive"}
-                      className={passed ? "bg-success/15 text-success" : undefined}
-                    >
-                      {passed ? "Lulus" : "Belum Lulus"}
-                    </Badge>
-                  )}
-                </div>
-                <div className="flex items-baseline justify-between">
-                  <span className="text-2xl font-bold tabular-nums">{s.score}</span>
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    {attempt.mode === "tryout_skd" ? `PG ${s.pg} · ` : ""}Maks {s.max}
-                  </span>
-                </div>
-                <Progress value={pct} />
-              </div>
-            );
-          })}
-        </CardContent>
+          ].filter((s) => (attempt.mode === "practice" ? s.max > 0 : true));
+
+          return (
+            <CardContent
+              className={cn(
+                "grid grid-cols-1 gap-4 border-t pt-5",
+                breakdownItems.length === 2 && "md:grid-cols-2",
+                breakdownItems.length >= 3 && "md:grid-cols-3",
+              )}
+            >
+              {breakdownItems.map((s) => {
+                const passed = attempt.mode === "practice" ? true : s.score >= s.pg;
+                const pct = s.max > 0 ? Math.min(100, Math.round((s.score / s.max) * 100)) : 0;
+                return (
+                  <div key={s.code} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold">{s.code}</span>
+                      {attempt.mode === "tryout_skd" && (
+                        <Badge
+                          variant={passed ? "secondary" : "destructive"}
+                          className={passed ? "bg-success/15 text-success" : undefined}
+                        >
+                          {passed ? "Lulus" : "Belum Lulus"}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-2xl font-bold tabular-nums">{s.score}</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        {attempt.mode === "tryout_skd" ? `PG ${s.pg} · ` : ""}Maks {s.max}
+                      </span>
+                    </div>
+                    <Progress value={pct} />
+                  </div>
+                );
+              })}
+            </CardContent>
+          );
+        })()}
       </Card>
 
       {attempt.flaggedCheat && (
@@ -570,7 +593,7 @@ export default function ResultDetailPage({ loaderData }: Route.ComponentProps) {
             <CardHeader>
               <CardTitle className="text-base">Akurasi per Subtopik</CardTitle>
               <CardDescription>
-                Gunakan daftar ini untuk memprioritaskan materi pada Latihan Topik berikutnya.
+                Gunakan daftar ini untuk memprioritaskan materi pada Paket Latihan berikutnya.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">

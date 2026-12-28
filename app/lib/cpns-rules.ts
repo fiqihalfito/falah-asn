@@ -32,6 +32,16 @@ export const SKD_QUOTAS: Record<QuestionCategory, number> = {
   TKP: CPNS_DEFAULTS.tkpCount,
 };
 
+export const PRACTICE_DEFAULTS = {
+  durationMinutes: 30,
+  twkPassingGrade: 0,
+  tiuPassingGrade: 0,
+  tkpPassingGrade: 0,
+  enableAntiCheat: false,
+  enforceHardCutoff: false,
+  defaultQuotas: { TWK: 10, TIU: 10, TKP: 10 } as Record<QuestionCategory, number>,
+} as const;
+
 export type DifficultyPreference = "balanced" | QuestionDifficulty;
 
 export interface PackageQuestionCandidate {
@@ -48,6 +58,7 @@ export interface AutoPickSkdOptions {
   categories?: readonly QuestionCategory[];
   avoidUsedInOtherPackages?: boolean;
   difficultyPreference?: DifficultyPreference;
+  quotas?: Partial<Record<QuestionCategory, number>>;
 }
 
 export interface AutoPickSkdResult {
@@ -88,6 +99,26 @@ export function validateSkdPackageComposition(
   return { valid: true };
 }
 
+export function validatePackageComposition(
+  counts: Record<QuestionCategory, number>,
+  status: PackageStatus,
+  mode: ExamMode,
+): { valid: true } | { valid: false; message: string } {
+  if (mode === "tryout_skd") {
+    return validateSkdPackageComposition(counts, status);
+  }
+
+  const total = counts.TWK + counts.TIU + counts.TKP;
+  if (status === "published" && total < 1) {
+    return {
+      valid: false,
+      message: "Paket latihan berstatus Published wajib memiliki minimal 1 soal.",
+    };
+  }
+
+  return { valid: true };
+}
+
 export function sortQuestionIdsByCategory(
   ids: Iterable<string>,
   questionById: ReadonlyMap<string, Pick<PackageQuestionCandidate, "category">>,
@@ -117,7 +148,23 @@ export function autoPickSkdQuestions(options: AutoPickSkdOptions): AutoPickSkdRe
     categories = QUESTION_CATEGORIES,
     avoidUsedInOtherPackages = true,
     difficultyPreference = "balanced",
+    quotas,
   } = options;
+
+  const effectiveQuotas: Record<QuestionCategory, number> = {
+    TWK:
+      quotas?.TWK !== undefined && Number.isFinite(quotas.TWK)
+        ? Math.max(0, Math.floor(quotas.TWK))
+        : SKD_QUOTAS.TWK,
+    TIU:
+      quotas?.TIU !== undefined && Number.isFinite(quotas.TIU)
+        ? Math.max(0, Math.floor(quotas.TIU))
+        : SKD_QUOTAS.TIU,
+    TKP:
+      quotas?.TKP !== undefined && Number.isFinite(quotas.TKP)
+        ? Math.max(0, Math.floor(quotas.TKP))
+        : SKD_QUOTAS.TKP,
+  };
 
   const targetCategories = new Set<QuestionCategory>(categories);
   const questionById = new Map<string, PackageQuestionCandidate>();
@@ -137,7 +184,8 @@ export function autoPickSkdQuestions(options: AutoPickSkdOptions): AutoPickSkdRe
     const item = questionById.get(id);
     if (!item) continue;
     seenExisting.add(id);
-    if (keptByCategory[item.category].length < SKD_QUOTAS[item.category]) {
+    const isTarget = targetCategories.has(item.category);
+    if (!isTarget || keptByCategory[item.category].length < effectiveQuotas[item.category]) {
       keptByCategory[item.category].push(id);
     }
   }
@@ -147,9 +195,10 @@ export function autoPickSkdQuestions(options: AutoPickSkdOptions): AutoPickSkdRe
   for (const cat of QUESTION_CATEGORIES) {
     if (!targetCategories.has(cat)) continue;
 
+    const targetQuota = effectiveQuotas[cat];
     const keptIds = keptByCategory[cat];
     const keptSet = new Set(keptIds);
-    const needed = Math.max(0, SKD_QUOTAS[cat] - keptIds.length);
+    const needed = Math.max(0, targetQuota - keptIds.length);
 
     if (needed > 0) {
       const remaining = shuffleArray(
@@ -196,8 +245,8 @@ export function autoPickSkdQuestions(options: AutoPickSkdOptions): AutoPickSkdRe
       }
     }
 
-    if (keptIds.length < SKD_QUOTAS[cat]) {
-      shortfalls[cat] = SKD_QUOTAS[cat] - keptIds.length;
+    if (keptIds.length < targetQuota) {
+      shortfalls[cat] = targetQuota - keptIds.length;
     }
   }
 

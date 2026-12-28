@@ -1,7 +1,7 @@
 # Brand Identity & Logo Guidelines — Falah ASN
 
-> **Versi Dokumen:** 1.0  
-> **Konsep Resmi:** *Perisai Amanah*  
+> **Versi Dokumen:** 2.0  
+> **Konsep Resmi:** *Kompas Presisi (Bintang Rub’ al-Hizb)*  
 > **Ruang Lingkup:** Identitas Visual, Sistem Logo, Warna, Tipografi, Aplikasi Digital, Media Sosial, & Marketing Kit  
 
 ![Ikhtisar Identitas Visual Falah ASN](./social/brand-overview-sheet.png)
@@ -11,7 +11,7 @@
 ## Daftar Isi
 
 1. [Esensi & Filosofi Brand](#1-esensi--filosofi-brand)
-2. [Anatomi & Makna Logo ("Perisai Amanah")](#2-anatomi--makna-logo-perisai-amanah)
+2. [Anatomi & Makna Logo ("Kompas Presisi")](#2-anatomi--makna-logo-kompas-presisi)
 3. [Sistem & Variasi Logo](#3-sistem--variasi-logo)
 4. [Konstruksi Geometris, Zona Aman (*Clear Space*), & Ukuran Minimum](#4-konstruksi-geometris-zona-aman-clear-space--ukuran-minimum)
 5. [Aturan Penggunaan (*Do's & Don'ts*)](#5-aturan-penggunaan-dos--donts)
@@ -44,14 +44,14 @@
 
 ---
 
-## 2. Anatomi & Makna Logo ("Perisai Amanah")
+## 2. Anatomi & Makna Logo ("Kompas Presisi")
 
-Logo **Perisai Amanah** memadukan empat elemen geometris dalam satu kesatuan yang seimbang, mudah diingat, dan tetap tajam dari ukuran favicon `16×16 px` hingga baliho cetak:
+Logo **Kompas Presisi (Bintang Rub’ al-Hizb)** memadukan empat elemen geometris dalam satu kesatuan yang seimbang, mudah diingat, dan tetap tajam dari ukuran favicon `16×16 px` hingga baliho cetak:
 
-1. **Perisai Geometris (Dua Lapisan Teal):** Melambangkan **integritas, perlindungan, amanah publik ASN**, serta komitmen pelaksanaan simulasi ujian yang jujur (*anti-cheat*). Sudut kiri atas yang membulat menghadirkan rasa tenang dan ramah, sementara lengkungan bawah yang tegas memancarkan kredibilitas.
-2. **Monogram Huruf "F" Terintegrasi:** Dibangun dengan ketebalan optik identik (`6.2 unit`) terhadap dinding perisai agar menyatu secara arsitektural. Ujung bawah batang huruf **F** mengikuti kemiringan kontur dalam perisai sebagai simbol keselarasan antara *niat* dan *ikhtiar*.
-3. **Bintang Empat Sudut Emas (*Falah Star*):** Bertengger di sudut kanan atas yang terbuka pada perisai. Melambangkan **keberhasilan (*falah*), kelulusan *passing grade*, arah yang terang, dan keberkahan**.
-4. **Celah Dinamis di Puncak Bawah:** Celah vertikal tipis (`2.4 unit`) di titik bawah perisai memisahkan sisi gelap (*Civic Teal*) dan sisi terang (*Luminous Teal*), menciptakan kesan modern, simetris, dan gerak naik menuju kemajuan.
+1. **Bintang Rub’ al-Hizb (Dua Persegi Tumpang Tindih):** Terbentuk dari dua persegi membulat identik (`38×38 unit`, `rx=7.5`) yang bertumpuk pada sudut `0°` dan `45°`. Melambangkan **keseimbangan, ketenangan, tradisi keilmuan, dan amanah publik ASN**.
+2. **Lapisan Gradasi Dua Nada Teal:** Persegi belakang (*Civic Teal* / *Deep Civic Anchor*) memberi kedalaman dan landasan integritas yang kokoh, sementara persegi depan yang berotasi `45°` (*Luminous Teal*) menghadirkan kesan segar, modern, dan presisi.
+3. **Jarum Kompas Mengarah ke Atas:** Potongan ruang negatif berbentuk panah kompas presisi yang mengarah ke puncak (`M32 17 L42 35.5 L32 31 L22 35.5 Z`). Melambangkan **niat yang lurus, fokus pada tujuan, serta gerak maju menuju kelulusan SKD**.
+4. **Belah Ketupat Emas (*Falah Diamond*):** Persegi kecil membulat berotasi `45°` (`7.4×7.4 unit`, `rx=1.6`) yang berpusat di `(32, 41)`. Melambangkan **keberhasilan (*falah*), nilai integritas, *passing grade*, dan keberkahan**.
 
 ---
 
@@ -76,16 +76,17 @@ Gunakan varian logo yang tepat sesuai konteks media, ruang tersedia, dan warna l
 ![Konstruksi Geometris, Anatomi, dan Zona Aman Logo Falah ASN](./social/logo-construction-grid.png)
 
 ### Grid Konstruksi
-- Logomark dirancang di atas kanvas modular **`64 × 64 unit`** dengan sumbu simetri perisai di `x = 29`.
-- Ketebalan dinding perisai dan batang monogram **F** seragam di **`6.2 unit`** untuk menjaga konsistensi optik di semua skala.
-- Titik pusat bintang 4 sudut berada di **`(47.5, 13.5)`** dengan radius `10 unit`, sejajar optik dengan celah bukaan dinding perisai kanan atas.
+- Logomark dirancang di atas kanvas modular simetris **`64 × 64 unit`** dengan titik pusat tepat di **`(32, 32)`**.
+- Persegi belakang dan persegi depan berotasi `45°` sama-sama berukuran **`38 × 38 unit`** dengan radius sudut **`rx = 7.5 unit`**.
+- Jarum kompas atas berada pada sumbu vertikal `x = 32` dengan puncak di **`(32, 17)`**, sayap di `(22, 35.5)` dan `(42, 35.5)`, serta takik bawah di `(32, 31)`.
+- Belah ketupat emas (*Falah Diamond*) berukuran **`7.4 × 7.4 unit`** (`rx = 1.6`), berotasi `45°`, dan berpusat di **`(32, 41)`**.
 
 ### Aturan Zona Aman (*Clear Space*)
-- Satuan dasar zona aman didefinisikan sebagai **`1x` = tinggi total Bintang Falah** (sekitar `20 unit` pada kanvas `64 × 64`, atau setara tinggi huruf kapital `F` pada wordmark).
+- Satuan dasar zona aman didefinisikan sebagai **`1x` = setengah lebar persegi utama** (sekitar `19 unit` pada kanvas `64 × 64`, atau setara tinggi huruf kapital `F` pada wordmark).
 - Pastikan terdapat ruang kosong minimal **`1x`** di keempat sisi logo (atas, bawah, kiri, kanan). Tidak boleh ada teks, batas bingkai, tombol, maupun elemen grafis lain yang menembus area ini.
 
 ### Ukuran Minimum (*Minimum Size*)
-Agar keterbacaan wordmark *"SIMULASI CAT CPNS"* dan detail bintang tetap terjaga:
+Agar keterbacaan wordmark *"SIMULASI CAT CPNS"* dan ketajaman jarum kompas tetap terjaga:
 
 | Varian Logo | Minimum Digital | Minimum Cetak | Catatan |
 | --- | --- | --- | --- |
@@ -110,8 +111,8 @@ Agar keterbacaan wordmark *"SIMULASI CAT CPNS"* dan detail bintang tetap terjaga
 2. **Jangan mengubah skema warna** di luar palet resmi Falah ASN.
 3. **Jangan memutar atau memiringkan** logo pada sudut tertentu.
 4. **Jangan menambahkan efek dekoratif** seperti *drop shadow* berat, *outer glow*, *bevel/emboss 3D*, atau garis tepi (*outline*) tambahan.
-5. **Jangan menempatkan logo berwarna pada latar sewarna** (misalnya logo teal penuh di atas latar hijau teal) yang membuat perisai tenggelam. Gunakan varian **Mono White** atau **App Icon Badge** sebagai gantinya.
-6. **Jangan mengubah jenis huruf wordmark**, jarak antar-elemen, atau menghapus Bintang Falah dari perisai.
+5. **Jangan menempatkan logo berwarna pada latar sewarna** (misalnya logo teal penuh di atas latar hijau teal) yang membuat Bintang Rub’ al-Hizb tenggelam. Gunakan varian **Mono White** atau **App Icon Badge** sebagai gantinya.
+6. **Jangan mengubah jenis huruf wordmark**, jarak antar-elemen, atau menghapus jarum kompas maupun belah ketupat emas dari mark.
 
 ---
 
@@ -124,9 +125,9 @@ Palet **Civic Emerald/Teal & Slate** disinkronkan penuh dengan token desain apli
 | Nama Warna | Peran | Token CSS (`app.css`) | OKLCH | HEX | RGB | CMYK *(Cetak)* |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Civic Teal** | Warna utama brand (Mode Terang) | `--primary` (light) | `oklch(0.49 0.115 174)` | `#0E786E` | `14, 120, 110` | `88, 0, 8, 53` |
-| **Deep Civic Anchor** | Bayangan gradasi perisai & aksen gelap | — | `oklch(0.41 0.095 175)` | `#095C54` | `9, 92, 84` | `90, 0, 9, 64` |
-| **Luminous Teal** | Warna utama brand (Mode Gelap) & sisi kanan perisai | `--primary` (dark) | `oklch(0.68 0.125 172)` | `#2BB8A6` | `43, 184, 166` | `77, 0, 10, 28` |
-| **Falah Gold** | Aksen Bintang Falah, prestasi, & highlight kunci | `--warning` / `--chart-3` | `oklch(0.76 0.145 78)` | `#DFAA44` | `223, 170, 68` | `0, 24, 70, 13` |
+| **Deep Civic Anchor** | Bayangan gradasi persegi belakang & aksen gelap | — | `oklch(0.41 0.095 175)` | `#095C54` | `9, 92, 84` | `90, 0, 9, 64` |
+| **Luminous Teal** | Warna utama brand (Mode Gelap) & persegi depan | `--primary` (dark) | `oklch(0.68 0.125 172)` | `#2BB8A6` | `43, 184, 166` | `77, 0, 10, 28` |
+| **Falah Gold** | Aksen belah ketupat emas, prestasi, & highlight kunci | `--warning` / `--chart-3` | `oklch(0.76 0.145 78)` | `#DFAA44` | `223, 170, 68` | `0, 24, 70, 13` |
 
 ### Palet Netral (*Typography & Surfaces*)
 
@@ -137,12 +138,12 @@ Palet **Civic Emerald/Teal & Slate** disinkronkan penuh dengan token desain apli
 | **Muted Slate** | Subjudul (*SIMULASI CAT CPNS*) & teks sekunder terang | `--muted-foreground` (light) | `oklch(0.49 0.018 225)` | `#546572` | `84, 101, 114` | `26, 11, 0, 55` |
 | **Muted Slate Dark** | Subjudul & teks sekunder pada latar gelap | `--muted-foreground` (dark) | `oklch(0.71 0.015 220)` | `#96A8B5` | `150, 168, 181` | `17, 7, 0, 29` |
 | **Calm Off-White** | Latar belakang kanvas terang yang teduh di mata | `--background` (light) | `oklch(0.985 0.004 210)` | `#F7FAFB` | `247, 250, 251` | `2, 0, 0, 2` |
-| **Pure White** | Kartu UI, wordmark gelap, & isi perisai pada App Icon | `--card` (light) | `oklch(1 0 0)` | `#FFFFFF` | `255, 255, 255` | `0, 0, 0, 0` |
+| **Pure White** | Kartu UI, wordmark gelap, & isi bintang pada App Icon | `--card` (light) | `oklch(1 0 0)` | `#FFFFFF` | `255, 255, 255` | `0, 0, 0, 0` |
 
 ### Proporsi Penggunaan Warna (Aturan 60–30–10)
 - **60% Netral Tenang:** `Calm Off-White (#F7FAFB)` / `Pure White (#FFFFFF)` pada materi terang, atau `Slate Dark Canvas (#0F1920)` pada materi gelap.
 - **30% Identitas Civic Teal:** `Civic Teal (#0E786E)` dan `Luminous Teal (#2BB8A6)` untuk elemen fokus, tombol CTA, dan ilustrasi struktural.
-- **10% Aksen Emas Falah:** `Falah Gold (#DFAA44)` digunakan secara hemat untuk Bintang Falah, *badge* pencapaian, atau garis aksen kecil agar terasa elegan dan tidak berlebihan.
+- **10% Aksen Emas Falah:** `Falah Gold (#DFAA44)` digunakan secara hemat untuk *Falah Diamond*, *badge* pencapaian, atau garis aksen kecil agar terasa elegan dan tidak berlebihan.
 
 ---
 
@@ -179,7 +180,7 @@ Dirancang untuk header X (Twitter), sampul LinkedIn, dan banner saluran resmi de
 ![Cover Banner Falah ASN](./social/cover-banner-1500x500.png)
 
 ### C. Foto Profil Media Sosial & Template Postingan Instagram (`1080 × 1080 px`)
-- **`avatar-social-1080x1080.png`:** Ikon Perisai Amanah ditempatkan tepat di dalam zona aman lingkaran tengah (`65%` diameter) sehingga tidak terpotong pada bingkai lingkaran Instagram, WhatsApp Channel, Telegram, TikTok, maupun YouTube.
+- **`avatar-social-1080x1080.png`:** Ikon Kompas Presisi ditempatkan tepat di dalam zona aman lingkaran tengah (`65%` diameter) sehingga tidak terpotong pada bingkai lingkaran Instagram, WhatsApp Channel, Telegram, TikTok, maupun YouTube.
 - **`ig-post-launch-1080x1080.png`:** Kartu peluncuran resmi dengan tiga pilar nilai Falah ASN, siap dipakai langsung untuk pengumuman atau diadaptasi dari file `.svg`-nya.
 
 | Avatar Media Sosial (`1080 × 1080`) | Template Postingan Instagram (`1080 × 1080`) |

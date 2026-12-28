@@ -63,7 +63,7 @@ export async function loader({ context }: Route.LoaderArgs) {
   const user = context.get(userContext)!;
   const now = new Date();
 
-  const [allAttempts, publishedPackages] = await Promise.all([
+  const [allAttempts, publishedPackages, practiceCountRows] = await Promise.all([
     db
       .select()
       .from(examAttempts)
@@ -79,6 +79,7 @@ export async function loader({ context }: Route.LoaderArgs) {
         availableFrom: examPackages.availableFrom,
         availableUntil: examPackages.availableUntil,
         enforceHardCutoff: examPackages.enforceHardCutoff,
+        createdAt: examPackages.createdAt,
         questionCount: sql<number>`count(${packageQuestions.questionId})::int`,
       })
       .from(examPackages)
@@ -86,6 +87,10 @@ export async function loader({ context }: Route.LoaderArgs) {
       .where(and(eq(examPackages.status, "published"), eq(examPackages.mode, "tryout_skd")))
       .groupBy(examPackages.id)
       .orderBy(desc(examPackages.createdAt)),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(examPackages)
+      .where(and(eq(examPackages.status, "published"), eq(examPackages.mode, "practice"))),
   ]);
 
   const activeAttempt = allAttempts.find(
@@ -124,6 +129,57 @@ export async function loader({ context }: Route.LoaderArgs) {
       tkp: a.tkpScore,
     }));
 
+  const nowMs = now.getTime();
+  const enrichedPackages = publishedPackages
+    .map((pkg) => {
+      const attempt = attemptByPackage.get(pkg.id);
+      const fromMs = pkg.availableFrom ? pkg.availableFrom.getTime() : null;
+      const untilMs = pkg.availableUntil ? pkg.availableUntil.getTime() : null;
+      const isUpcoming = fromMs !== null && nowMs < fromMs;
+      const isEnded = untilMs !== null && nowMs >= untilMs;
+
+      const priority =
+        attempt?.status === "in_progress"
+          ? 0
+          : !attempt && !isUpcoming && !isEnded
+            ? 1
+            : !attempt && isUpcoming
+              ? 2
+              : attempt
+                ? 3
+                : 4;
+
+      return {
+        ...pkg,
+        attemptStatus: attempt?.status ?? null,
+        attemptId: attempt?.id ?? null,
+        attemptScore: attempt?.totalScore ?? null,
+        attemptPassed: attempt?.passedAll ?? null,
+        _priority: priority,
+        _fromMs: fromMs,
+        _untilMs: untilMs,
+      };
+    })
+    .sort((a, b) => {
+      if (a._priority !== b._priority) return a._priority - b._priority;
+      if (a._priority === 0 || a._priority === 1) {
+        const aEnd = a._untilMs ?? Number.POSITIVE_INFINITY;
+        const bEnd = b._untilMs ?? Number.POSITIVE_INFINITY;
+        if (aEnd !== bEnd) return aEnd - bEnd;
+      } else if (a._priority === 2) {
+        const aStart = a._fromMs ?? Number.POSITIVE_INFINITY;
+        const bStart = b._fromMs ?? Number.POSITIVE_INFINITY;
+        if (aStart !== bStart) return aStart - bStart;
+      } else if (a._priority === 4) {
+        const aEnd = a._untilMs ?? 0;
+        const bEnd = b._untilMs ?? 0;
+        if (aEnd !== bEnd) return bEnd - aEnd;
+      }
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    });
+
+  const practicePackageCount = practiceCountRows[0]?.count ?? 0;
+
   return {
     user,
     serverNow: now.toISOString(),
@@ -144,22 +200,24 @@ export async function loader({ context }: Route.LoaderArgs) {
       avgScore,
       passedCount,
     },
-    packages: publishedPackages.map((pkg) => {
-      const attempt = attemptByPackage.get(pkg.id);
-      return {
-        ...pkg,
-        attemptStatus: attempt?.status ?? null,
-        attemptId: attempt?.id ?? null,
-        attemptScore: attempt?.totalScore ?? null,
-        attemptPassed: attempt?.passedAll ?? null,
-      };
-    }),
+    totalTryoutCount: enrichedPackages.length,
+    practicePackageCount,
+    packages: enrichedPackages.slice(0, 3).map(({ _priority, _fromMs, _untilMs, createdAt, ...rest }) => rest),
     chartData,
   };
 }
 
 export default function DashboardPage({ loaderData }: Route.ComponentProps) {
-  const { user, serverNow, activeAttempt, stats, packages, chartData } = loaderData;
+  const {
+    user,
+    serverNow,
+    activeAttempt,
+    stats,
+    totalTryoutCount,
+    practicePackageCount,
+    packages,
+    chartData,
+  } = loaderData;
   const nowDate = new Date(serverNow);
 
   return (
@@ -174,7 +232,7 @@ export default function DashboardPage({ loaderData }: Route.ComponentProps) {
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" render={<Link to="/practice" />} nativeButton={false}>
             <BookOpenCheckIcon data-icon="inline-start" />
-            Latihan Topik
+            Latihan Soal
           </Button>
           <Button render={<Link to="/tryouts" />} nativeButton={false}>
             <ClipboardListIcon data-icon="inline-start" />
@@ -256,7 +314,7 @@ export default function DashboardPage({ loaderData }: Route.ComponentProps) {
             <CardTitle className="text-3xl tabular-nums">{stats.practiceCount}</CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
-            Sesi acak per kategori/topik
+            Paket latihan diselesaikan
           </CardContent>
         </Card>
       </div>
@@ -264,7 +322,7 @@ export default function DashboardPage({ loaderData }: Route.ComponentProps) {
       {/* Main grid: Tryouts + Chart */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-7">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold tracking-tight">Paket Tryout SKD Aktif</h2>
             <Button
               variant="ghost"
@@ -272,7 +330,7 @@ export default function DashboardPage({ loaderData }: Route.ComponentProps) {
               render={<Link to="/tryouts" />}
               nativeButton={false}
             >
-              Semua
+              Lihat Semua Tryout ({totalTryoutCount})
               <ArrowRightIcon data-icon="inline-end" />
             </Button>
           </div>
@@ -285,12 +343,12 @@ export default function DashboardPage({ loaderData }: Route.ComponentProps) {
                 </EmptyMedia>
                 <EmptyTitle>Belum Ada Paket Tryout</EmptyTitle>
                 <EmptyDescription>
-                  Sambil menunggu jadwal tryout berikutnya, Anda dapat langsung berlatih per topik.
+                  Sambil menunggu jadwal tryout berikutnya, Anda dapat langsung mengerjakan paket latihan.
                 </EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
                 <Button render={<Link to="/practice" />} nativeButton={false}>
-                  Mulai Latihan Topik
+                  Buka Paket Latihan
                 </Button>
               </EmptyContent>
             </Empty>
@@ -448,13 +506,24 @@ export default function DashboardPage({ loaderData }: Route.ComponentProps) {
                   </Card>
                 );
               })}
+              {totalTryoutCount > 3 && (
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  render={<Link to="/tryouts" />}
+                  nativeButton={false}
+                >
+                  Lihat Semua Tryout ({totalTryoutCount})
+                  <ArrowRightIcon data-icon="inline-end" />
+                </Button>
+              )}
             </div>
           )}
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-5">
           <h2 className="text-lg font-semibold tracking-tight">Tren Skor Terakhir</h2>
-          <Card className="flex-1">
+          <Card>
             <CardHeader>
               <CardTitle className="text-base">Komposisi TWK · TIU · TKP</CardTitle>
               <CardDescription>
@@ -480,6 +549,42 @@ export default function DashboardPage({ loaderData }: Route.ComponentProps) {
                 </ChartContainer>
               )}
             </CardContent>
+          </Card>
+
+          <Card className="border-l-4 border-l-info">
+            <CardHeader className="pb-3">
+              <div className="flex items-start gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-info/10 text-info">
+                  <BookOpenCheckIcon className="size-5" />
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CardTitle className="text-base">Paket Latihan Soal</CardTitle>
+                    <Badge
+                      variant="outline"
+                      className="border-info/30 bg-info/10 text-info tabular-nums"
+                    >
+                      {practicePackageCount} paket tersedia
+                    </Badge>
+                  </div>
+                  <CardDescription>
+                    Latihan kurasi admin yang boleh diulang berkali-kali tanpa leaderboard, lengkap dengan pembahasan langsung.
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardFooter className="border-t pt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                render={<Link to="/practice" />}
+                nativeButton={false}
+              >
+                Buka Paket Latihan
+                <ArrowRightIcon data-icon="inline-end" />
+              </Button>
+            </CardFooter>
           </Card>
         </div>
       </div>
