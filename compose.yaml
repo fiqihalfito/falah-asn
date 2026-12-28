@@ -18,7 +18,7 @@ services:
       retries: 10
 
   app:
-    image: ghcr.io/fiqihalfito/falah-asn:latest
+    image: ghcr.io/fiqihalfito/falah-asn:${IMAGE_TAG:-latest}
     container_name: falah-asn-app
     restart: unless-stopped
     depends_on:
