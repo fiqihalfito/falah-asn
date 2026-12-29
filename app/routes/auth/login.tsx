@@ -73,8 +73,11 @@ export default function LoginPage({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <header className="flex items-center justify-between px-6 py-4">
-        <Link to="/">
+      <header className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <Link
+          to="/"
+          className="shrink-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <BrandLogo />
         </Link>
         <ThemeMenuToggle />

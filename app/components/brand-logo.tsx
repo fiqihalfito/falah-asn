@@ -124,6 +124,36 @@ export interface BrandLogoProps {
   size?: "sm" | "md" | "lg";
 }
 
+const BRAND_LOGO_SIZES = {
+  sm: {
+    rootGap: "gap-2",
+    icon: "size-7",
+    stackGap: "gap-[2px]",
+    title: "text-[15px]",
+    taglineGap: "gap-1.5",
+    goldBar: "h-[1.5px] w-2.5",
+    tagline: "text-[8.5px] tracking-[0.13em]",
+  },
+  md: {
+    rootGap: "gap-2.5",
+    icon: "size-8.5",
+    stackGap: "gap-[3px]",
+    title: "text-[18px]",
+    taglineGap: "gap-1.5",
+    goldBar: "h-[2px] w-3",
+    tagline: "text-[9px] tracking-[0.14em]",
+  },
+  lg: {
+    rootGap: "gap-3",
+    icon: "size-11",
+    stackGap: "gap-1",
+    title: "text-[24px]",
+    taglineGap: "gap-2",
+    goldBar: "h-[2px] w-4",
+    tagline: "text-[10.5px] tracking-[0.16em]",
+  },
+} as const;
+
 export function BrandLogo({
   className,
   markVariant = "badge",
@@ -131,34 +161,59 @@ export function BrandLogo({
   iconOnly = false,
   size = "md",
 }: BrandLogoProps) {
-  const iconSize =
-    size === "sm" ? "size-7" : size === "lg" ? "size-10" : "size-8.5";
-  const titleSize =
-    size === "sm" ? "text-sm" : size === "lg" ? "text-lg" : "text-[15px]";
-  const taglineSize =
-    size === "sm" ? "text-[10px]" : size === "lg" ? "text-xs" : "text-[10.5px]";
+  const s = BRAND_LOGO_SIZES[size];
 
   return (
-    <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
-      <BrandMark variant={markVariant} className={iconSize} />
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center select-none",
+        s.rootGap,
+        className,
+      )}
+    >
+      <BrandMark variant={markVariant} className={s.icon} />
       {!iconOnly && (
-        <span className="flex flex-col leading-none group-data-[collapsible=icon]:hidden">
+        <span
+          className={cn(
+            "flex flex-col justify-center leading-none group-data-[collapsible=icon]:hidden",
+            s.stackGap,
+          )}
+        >
           <span
             className={cn(
-              "font-semibold tracking-tight text-foreground",
-              titleSize,
+              "inline-flex items-baseline gap-[0.18em] leading-[0.95] whitespace-nowrap",
+              s.title,
             )}
           >
-            Falah ASN
+            <span className="font-[750] tracking-[-0.03em] text-foreground">
+              Falah
+            </span>
+            <span className="font-[320] tracking-[0.04em] text-primary">
+              ASN
+            </span>
           </span>
           {showTagline && (
             <span
               className={cn(
-                "mt-0.5 font-medium tracking-[0.06em] text-muted-foreground uppercase",
-                taglineSize,
+                "inline-flex items-center whitespace-nowrap",
+                s.taglineGap,
               )}
             >
-              Simulasi CAT CPNS
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "inline-block shrink-0 rounded-full bg-[#DFAA44] dark:bg-[#E7BA5E]",
+                  s.goldBar,
+                )}
+              />
+              <span
+                className={cn(
+                  "font-medium leading-none text-muted-foreground uppercase",
+                  s.tagline,
+                )}
+              >
+                Simulasi CAT CPNS
+              </span>
             </span>
           )}
         </span>

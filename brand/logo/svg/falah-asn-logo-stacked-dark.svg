@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="1000" height="1000" role="img" aria-label="Falah ASN — Simulasi CAT CPNS">
   <title>Falah ASN — Stacked Logo</title>
-  <g transform="translate(76, 36) scale(2.0)">
+  <g transform="translate(76, 32) scale(2.0)">
     <defs>
       <linearGradient id="st-dark-back" x1="13" y1="13" x2="51" y2="51" gradientUnits="userSpaceOnUse">
         <stop offset="0%" stop-color="#2BB8A6"/>
@@ -16,6 +16,7 @@
     <path d="M32 17 L42 35.5 L32 31 L22 35.5 Z" fill="#0B151A"/>
     <rect x="28.3" y="37.3" width="7.4" height="7.4" rx="1.6" transform="rotate(45 32 41)" fill="#E7BA5E"/>
   </g>
-  <text x="140" y="212" text-anchor="middle" font-family="'Geist Variable', 'Geist', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="650" letter-spacing="-1.0" fill="#FFFFFF">Falah ASN</text>
-  <text x="140" y="236" text-anchor="middle" font-family="'Geist Variable', 'Geist', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" letter-spacing="3.4" fill="#96A8B5">SIMULASI CAT CPNS</text>
+  <text x="140" y="204" text-anchor="middle" font-family="'Geist Variable', 'Geist', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40"><tspan font-weight="750" letter-spacing="-0.03em" fill="#FFFFFF">Falah</tspan><tspan dx="7.5" font-weight="320" letter-spacing="0.04em" fill="#2BB8A6">ASN</tspan></text>
+  <rect x="126" y="216" width="28" height="2.4" rx="1.2" fill="#E7BA5E"/>
+  <text x="140" y="238" text-anchor="middle" font-family="'Geist Variable', 'Geist', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="550" letter-spacing="0.24em" fill="#96A8B5">SIMULASI CAT CPNS</text>
 </svg>

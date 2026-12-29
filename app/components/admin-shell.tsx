@@ -50,7 +50,7 @@ export function AdminShell({
     <SidebarProvider>
       <Sidebar collapsible="icon">
         <SidebarHeader className="border-b px-3 py-3">
-          <Link to="/admin" className="outline-none">
+          <Link to="/admin" className="inline-flex rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <BrandLogo />
           </Link>
         </SidebarHeader>

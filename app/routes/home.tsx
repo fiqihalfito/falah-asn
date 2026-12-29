@@ -278,12 +278,12 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <header className="sticky top-0 z-40 border-b bg-card/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-8">
             <Link
               to="/"
               aria-label="Falah ASN — Beranda"
-              className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="shrink-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <BrandLogo />
             </Link>
@@ -317,16 +317,18 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <ThemeQuickToggle size="icon" />
             {isAuthenticated ? (
               <Button size="sm" render={<Link to="/dashboard" />} nativeButton={false}>
-                Buka Dashboard
+                <span className="sm:hidden">Dashboard</span>
+                <span className="hidden sm:inline">Buka Dashboard</span>
                 <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
               </Button>
             ) : (
               <Button size="sm" render={<Link to="/login" />} nativeButton={false}>
-                Masuk dengan Google
+                <span className="sm:hidden">Masuk</span>
+                <span className="hidden sm:inline">Masuk dengan Google</span>
               </Button>
             )}
           </div>

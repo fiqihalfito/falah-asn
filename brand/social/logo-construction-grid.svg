@@ -89,8 +89,9 @@
         <path d="M32 17 L42 35.5 L32 31 L22 35.5 Z" fill="#FFFFFF"/>
         <rect x="28.3" y="37.3" width="7.4" height="7.4" rx="1.6" transform="rotate(45 32 41)" fill="#DFAA44"/>
       </g>
-      <text x="84" y="48" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="650" letter-spacing="-1.0" fill="#121E26">Falah ASN</text>
-      <text x="86" y="68" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.6" font-weight="500" letter-spacing="3.4" fill="#546572">SIMULASI CAT CPNS</text>
+      <text x="84" y="48" font-family="'Geist Variable', 'Geist', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40"><tspan font-weight="750" letter-spacing="-0.03em" fill="#121E26">Falah</tspan> <tspan font-weight="320" letter-spacing="0.04em" fill="#0E786E">ASN</tspan></text>
+      <rect x="85" y="63" width="19" height="2.2" rx="1.1" fill="#DFAA44"/>
+      <text x="112" y="68" font-family="'Geist Variable', 'Geist', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="550" letter-spacing="0.24em" fill="#546572">SIMULASI CAT CPNS</text>
     </g>
   </g>
   <text x="816" y="484" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#546572">Jangan letakkan teks, garis, atau elemen visual lain di dalam area putus-putus selebar minimal 1x.</text>
@@ -108,8 +109,9 @@
       <path d="M32 17 L42 35.5 L32 31 L22 35.5 Z" fill="#FFFFFF"/>
       <rect x="28.3" y="37.3" width="7.4" height="7.4" rx="1.6" transform="rotate(45 32 41)" fill="#DFAA44"/>
     </g>
-    <text x="34" y="24" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="650" letter-spacing="-0.4" fill="#121E26">Falah ASN</text>
-    <text x="35" y="34" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="5.2" font-weight="500" letter-spacing="1.4" fill="#546572">SIMULASI CAT CPNS</text>
+    <text x="34" y="24" font-family="'Geist Variable', 'Geist', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16"><tspan font-weight="750" letter-spacing="-0.03em" fill="#121E26">Falah</tspan> <tspan font-weight="320" letter-spacing="0.04em" fill="#0E786E">ASN</tspan></text>
+    <rect x="34.5" y="31.8" width="8" height="1.1" rx="0.55" fill="#DFAA44"/>
+    <text x="45.5" y="34" font-family="'Geist Variable', 'Geist', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="4.6" font-weight="550" letter-spacing="0.24em" fill="#546572">SIMULASI CAT CPNS</text>
     <line x1="2" y1="48" x2="122" y2="48" stroke="#546572" stroke-width="1"/>
     <text x="62" y="65" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#121E26">Min. 120px (32mm)</text>
     <text x="62" y="81" text-anchor="middle" font-family="'Geist', 'Geist Variable', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#546572">Lockup Horizontal</text>

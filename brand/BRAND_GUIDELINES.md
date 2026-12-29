@@ -1,7 +1,7 @@
 # Brand Identity & Logo Guidelines — Falah ASN
 
-> **Versi Dokumen:** 2.0  
-> **Konsep Resmi:** *Kompas Presisi (Bintang Rub’ al-Hizb)*  
+> **Versi Dokumen:** 2.1  
+> **Konsep Resmi:** *Kompas Presisi (Bintang Rub’ al-Hizb)* · Wordmark *Konsep 01 — Split Weight & Garis Emas*  
 > **Ruang Lingkup:** Identitas Visual, Sistem Logo, Warna, Tipografi, Aplikasi Digital, Media Sosial, & Marketing Kit  
 
 ![Ikhtisar Identitas Visual Falah ASN](./social/brand-overview-sheet.png)
@@ -112,7 +112,7 @@ Agar keterbacaan wordmark *"SIMULASI CAT CPNS"* dan ketajaman jarum kompas tetap
 3. **Jangan memutar atau memiringkan** logo pada sudut tertentu.
 4. **Jangan menambahkan efek dekoratif** seperti *drop shadow* berat, *outer glow*, *bevel/emboss 3D*, atau garis tepi (*outline*) tambahan.
 5. **Jangan menempatkan logo berwarna pada latar sewarna** (misalnya logo teal penuh di atas latar hijau teal) yang membuat Bintang Rub’ al-Hizb tenggelam. Gunakan varian **Mono White** atau **App Icon Badge** sebagai gantinya.
-6. **Jangan mengubah jenis huruf wordmark**, jarak antar-elemen, atau menghapus jarum kompas maupun belah ketupat emas dari mark.
+6. **Jangan mengubah jenis huruf wordmark**, kontras bobot (*split weight* `750`/`320`), aksen warna teal pada `ASN`, garis emas tagline, jarak antar-elemen, atau menghapus jarum kompas maupun belah ketupat emas dari mark.
 
 ---
 
@@ -124,10 +124,10 @@ Palet **Civic Emerald/Teal & Slate** disinkronkan penuh dengan token desain apli
 
 | Nama Warna | Peran | Token CSS (`app.css`) | OKLCH | HEX | RGB | CMYK *(Cetak)* |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Civic Teal** | Warna utama brand (Mode Terang) | `--primary` (light) | `oklch(0.49 0.115 174)` | `#0E786E` | `14, 120, 110` | `88, 0, 8, 53` |
+| **Civic Teal** | Warna utama brand (Mode Terang) & teks `ASN` pada wordmark terang | `--primary` (light) | `oklch(0.49 0.115 174)` | `#0E786E` | `14, 120, 110` | `88, 0, 8, 53` |
 | **Deep Civic Anchor** | Bayangan gradasi persegi belakang & aksen gelap | — | `oklch(0.41 0.095 175)` | `#095C54` | `9, 92, 84` | `90, 0, 9, 64` |
-| **Luminous Teal** | Warna utama brand (Mode Gelap) & persegi depan | `--primary` (dark) | `oklch(0.68 0.125 172)` | `#2BB8A6` | `43, 184, 166` | `77, 0, 10, 28` |
-| **Falah Gold** | Aksen belah ketupat emas, prestasi, & highlight kunci | `--warning` / `--chart-3` | `oklch(0.76 0.145 78)` | `#DFAA44` | `223, 170, 68` | `0, 24, 70, 13` |
+| **Luminous Teal** | Warna utama brand (Mode Gelap), persegi depan, & teks `ASN` pada wordmark gelap | `--primary` (dark) | `oklch(0.68 0.125 172)` | `#2BB8A6` | `43, 184, 166` | `77, 0, 10, 28` |
+| **Falah Gold** | Aksen belah ketupat emas, garis aksen tagline (`#DFAA44` terang / `#E7BA5E` gelap), & highlight kunci | `--warning` / `--chart-3` | `oklch(0.76 0.145 78)` | `#DFAA44` | `223, 170, 68` | `0, 24, 70, 13` |
 
 ### Palet Netral (*Typography & Surfaces*)
 
@@ -152,8 +152,16 @@ Palet **Civic Emerald/Teal & Slate** disinkronkan penuh dengan token desain apli
 ### Font Utama: **Geist** (`Geist Variable`)
 Dipilih karena proporsi geometrisnya yang jernih, modern, netral, dan sangat nyaman dibaca untuk durasi ujian panjang (100 menit) serta tajam pada angka skor/timer (`tabular-nums`).
 
-- **Wordmark Utama (`Falah ASN`):** `Geist SemiBold` (weight `600–650`), *letter-spacing* rapat (`-0.025em` / `-1.1` pada `42px`).
-- **Tagline (`SIMULASI CAT CPNS`):** `Geist Medium` (weight `500`), *uppercase*, *letter-spacing* lebar (`+0.25em`–`+0.27em`), ukuran sekitar `31%` dari tinggi huruf utama.
+### Wordmark Resmi: **Konsep 01 — Split Weight & Garis Emas**
+Wordmark Falah ASN menggunakan kontras bobot tebal–tipis (*Split Weight*) dalam satu keluarga `Geist Variable` agar tetap menyatu dengan DNA antarmuka aplikasi sekaligus tegas, modern, dan mudah dipindai:
+
+| Elemen | Font & Bobot | Tracking (*Letter-Spacing*) | Warna (Latar Terang) | Warna (Latar Gelap) |
+| --- | --- | --- | --- | --- |
+| **`Falah`** | `Geist Variable` — **`750`** (*Bold/ExtraBold*) | `-0.03em` (rapat) | `Deep Slate` (`#121E26`) | `Pure White` (`#FFFFFF`) |
+| **`ASN`** | `Geist Variable` — **`320`** (*Light*) | `+0.04em` | `Civic Teal` (`#0E786E`) | `Luminous Teal` (`#2BB8A6`) |
+| **Garis Emas Tagline** | Garis horizontal membulat (*pill*) di awal baris tagline | — | `Falah Gold` (`#DFAA44`) | `Falah Gold Light` (`#E7BA5E`) |
+| **`SIMULASI CAT CPNS`** | `Geist Variable` — **`550`** (*Medium*), *uppercase* | `+0.24em` | `Muted Slate` (`#546572`) | `Muted Slate Dark` (`#96A8B5`) |
+
 - **Judul Marketing & Hero:** `Geist SemiBold` (`600–650`), *line-height* `1.15–1.2`, *tracking* `-0.02em`.
 - **Teks Isi / Deskripsi:** `Geist Regular` (`400`), *line-height* `1.6`.
 - **Skor, Timer, & Statistik:** Wajib mengaktifkan fitur OpenType `font-variant-numeric: tabular-nums` agar kolom angka sejajar rapi.
@@ -170,7 +178,7 @@ Jika `Geist` belum tersedia di aplikasi desain/perkantoran:
 Seluruh aset di bawah sudah siap pakai (tersedia dalam format **PNG resolusi tinggi** siap unggah dan **SVG vektor** yang dapat diedit ulang):
 
 ### A. Open Graph & Link Preview (`1200 × 630 px`)
-Digunakan otomatis sebagai pratinjau saat tautan website dibagikan ke WhatsApp, Telegram, X, LinkedIn, dan Facebook (terpasang di `public/og-image.png` dan meta tag `app/routes/home.tsx`).
+Digunakan otomatis sebagai pratinjau saat tautan website dibagikan ke WhatsApp, Telegram, X, LinkedIn, dan Facebook (terpasang di `public/og-image.png` & `public/og-image.jpg`, serta meta tag `app/routes/home.tsx`).
 
 ![Open Graph Banner Falah ASN](./social/og-banner-1200x630.png)
 

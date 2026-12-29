@@ -56,8 +56,8 @@ export function AppShell({
     <div className="flex min-h-dvh flex-col bg-background">
       <header className="sticky top-0 z-40 border-b bg-card/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-6">
-            <Link to="/dashboard" className="outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+          <div className="flex min-w-0 items-center gap-6">
+            <Link to="/dashboard" className="shrink-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <BrandLogo />
             </Link>
 
