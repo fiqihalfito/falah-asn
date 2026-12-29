@@ -160,7 +160,7 @@ export async function findOrCreateGoogleUser(profile: {
   name: string;
   avatarUrl?: string | null;
   isAdmin: boolean;
-}): Promise<SafeUser> {
+}): Promise<{ user: SafeUser; isNewUser: boolean }> {
   const emailLower = profile.email.trim().toLowerCase();
   const [existing] = await db
     .select()
@@ -185,7 +185,7 @@ export async function findOrCreateGoogleUser(profile: {
         avatarUrl: users.avatarUrl,
         role: users.role,
       });
-    return updated;
+    return { user: updated, isNewUser: false };
   }
 
   const [created] = await db
@@ -204,5 +204,5 @@ export async function findOrCreateGoogleUser(profile: {
       avatarUrl: users.avatarUrl,
       role: users.role,
     });
-  return created;
+  return { user: created, isNewUser: true };
 }

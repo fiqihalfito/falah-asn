@@ -76,15 +76,25 @@ export default function App() {
   const isFirstRender = useRef(true);
 
   useEffect(() => {
+    const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
+
     if (isFirstRender.current) {
       isFirstRender.current = false;
-      return;
-    }
-    const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
-    if (typeof fbq === "function") {
+    } else if (typeof fbq === "function") {
       fbq("track", "PageView");
     }
-  }, [location.pathname, location.search]);
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("registered") === "1") {
+      if (typeof fbq === "function") {
+        fbq("track", "CompleteRegistration");
+      }
+      params.delete("registered");
+      const nextSearch = params.toString();
+      const cleanUrl = `${location.pathname}${nextSearch ? `?${nextSearch}` : ""}${location.hash}`;
+      window.history.replaceState(window.history.state, "", cleanUrl);
+    }
+  }, [location.pathname, location.search, location.hash]);
 
   return <Outlet />;
 }

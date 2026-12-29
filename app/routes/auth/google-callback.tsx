@@ -36,7 +36,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       codeVerifier: verifier,
     });
 
-    const user = await findOrCreateGoogleUser({
+    const { user, isNewUser } = await findOrCreateGoogleUser({
       googleId: profile.sub,
       email: profile.email,
       name: profile.name || profile.email.split("@")[0] || "Peserta",
@@ -44,13 +44,20 @@ export async function loader({ request }: Route.LoaderArgs) {
       isAdmin: isAdminEmail(profile.email),
     });
 
+    const targetPath = next.startsWith("/") ? next : "/dashboard";
+    const targetUrl = new URL(targetPath, url.origin);
+    if (isNewUser) {
+      targetUrl.searchParams.set("registered", "1");
+    }
+    const redirectTo = `${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}`;
+
     const { headers } = await createUserSessionResponse({
       request,
       userId: user.id,
-      redirectTo: next,
+      redirectTo,
     });
 
-    return redirect(next.startsWith("/") ? next : "/dashboard", { headers });
+    return redirect(redirectTo, { headers });
   } catch (err) {
     console.error("Google OAuth callback error:", err);
     throw redirect(
