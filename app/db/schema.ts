@@ -60,6 +60,8 @@ export const users = pgTable(
   (t) => [
     uniqueIndex("users_email_idx").on(t.email),
     index("users_role_idx").on(t.role),
+    index("users_created_at_id_idx").on(t.createdAt, t.id),
+    index("users_role_created_at_id_idx").on(t.role, t.createdAt, t.id),
   ],
 );
 

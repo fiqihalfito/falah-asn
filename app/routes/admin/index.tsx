@@ -3,7 +3,10 @@ import { desc, eq, sql } from "drizzle-orm";
 import type { Route } from "./+types/index";
 import { db } from "~/db";
 import { examAttempts, examPackages, questions, users } from "~/db/schema";
+import { getDailyNewUsers } from "~/lib/admin-users.server";
+import { parseUserGrowthRange } from "~/lib/admin-users-shared";
 import { formatDateTimeId } from "~/lib/cpns-rules";
+import { NewUsersLineChart } from "~/components/admin/new-users-line-chart";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -33,46 +36,57 @@ export function meta(): Route.MetaDescriptors {
   return [{ title: "Ringkasan Admin — Falah ASN" }];
 }
 
-export async function loader() {
-  const [catCounts, pkgCounts, [{ userCount }], [{ flaggedCount }], recentFlagged] =
-    await Promise.all([
-      db
-        .select({
-          category: questions.category,
-          count: sql<number>`count(*)::int`,
-        })
-        .from(questions)
-        .where(eq(questions.isActive, true))
-        .groupBy(questions.category),
-      db
-        .select({
-          mode: examPackages.mode,
-          count: sql<number>`count(*)::int`,
-        })
-        .from(examPackages)
-        .groupBy(examPackages.mode),
-      db.select({ userCount: sql<number>`count(*)::int` }).from(users),
-      db
-        .select({ flaggedCount: sql<number>`count(*)::int` })
-        .from(examAttempts)
-        .where(eq(examAttempts.flaggedCheat, true)),
-      db
-        .select({
-          id: examAttempts.id,
-          title: examAttempts.title,
-          userName: users.name,
-          userEmail: users.email,
-          tabSwitchCount: examAttempts.tabSwitchCount,
-          maxTabSwitches: examAttempts.maxTabSwitches,
-          totalScore: examAttempts.totalScore,
-          submittedAt: examAttempts.submittedAt,
-        })
-        .from(examAttempts)
-        .innerJoin(users, eq(users.id, examAttempts.userId))
-        .where(eq(examAttempts.flaggedCheat, true))
-        .orderBy(desc(examAttempts.createdAt))
-        .limit(8),
-    ]);
+export async function loader({ request }: Route.LoaderArgs) {
+  const range = parseUserGrowthRange(
+    new URL(request.url).searchParams.get("range"),
+  );
+
+  const [
+    catCounts,
+    pkgCounts,
+    [{ userCount }],
+    [{ flaggedCount }],
+    recentFlagged,
+    userGrowth,
+  ] = await Promise.all([
+    db
+      .select({
+        category: questions.category,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(questions)
+      .where(eq(questions.isActive, true))
+      .groupBy(questions.category),
+    db
+      .select({
+        mode: examPackages.mode,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(examPackages)
+      .groupBy(examPackages.mode),
+    db.select({ userCount: sql<number>`count(*)::int` }).from(users),
+    db
+      .select({ flaggedCount: sql<number>`count(*)::int` })
+      .from(examAttempts)
+      .where(eq(examAttempts.flaggedCheat, true)),
+    db
+      .select({
+        id: examAttempts.id,
+        title: examAttempts.title,
+        userName: users.name,
+        userEmail: users.email,
+        tabSwitchCount: examAttempts.tabSwitchCount,
+        maxTabSwitches: examAttempts.maxTabSwitches,
+        totalScore: examAttempts.totalScore,
+        submittedAt: examAttempts.submittedAt,
+      })
+      .from(examAttempts)
+      .innerJoin(users, eq(users.id, examAttempts.userId))
+      .where(eq(examAttempts.flaggedCheat, true))
+      .orderBy(desc(examAttempts.createdAt))
+      .limit(8),
+    getDailyNewUsers(range),
+  ]);
 
   const byCat = { TWK: 0, TIU: 0, TKP: 0 };
   for (const c of catCounts) byCat[c.category] = c.count;
@@ -91,6 +105,7 @@ export async function loader() {
       ...r,
       submittedAt: r.submittedAt?.toISOString() ?? null,
     })),
+    userGrowth,
   };
 }
 
@@ -103,6 +118,7 @@ export default function AdminIndexPage({ loaderData }: Route.ComponentProps) {
     userCount,
     flaggedCount,
     recentFlagged,
+    userGrowth,
   } = loaderData;
 
   return (
@@ -164,7 +180,10 @@ export default function AdminIndexPage({ loaderData }: Route.ComponentProps) {
             <CardTitle className="text-3xl tabular-nums">{userCount}</CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
-            Peserta &amp; administrator
+            <span className="tabular-nums">
+              +{userGrowth.todayCount.toLocaleString("id-ID")} hari ini
+            </span>{" "}
+            · Peserta &amp; administrator
           </CardContent>
         </Card>
         <Card>
@@ -180,6 +199,8 @@ export default function AdminIndexPage({ loaderData }: Route.ComponentProps) {
           </CardContent>
         </Card>
       </div>
+
+      <NewUsersLineChart data={userGrowth} />
 
       <Card>
         <CardHeader>

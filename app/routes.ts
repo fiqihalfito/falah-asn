@@ -50,6 +50,7 @@ export default [
         id: "admin-package-edit",
       }),
       route("packages/:id/monitoring", "routes/admin/package-monitoring.tsx"),
+      route("users", "routes/admin/users.tsx"),
     ]),
   ]),
 ] satisfies RouteConfig;

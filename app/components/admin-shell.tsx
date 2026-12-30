@@ -26,6 +26,7 @@ import {
   LayoutDashboardIcon,
   LogOutIcon,
   SparklesIcon,
+  UsersIcon,
 } from "lucide-react";
 
 const ADMIN_LINKS = [
@@ -33,6 +34,7 @@ const ADMIN_LINKS = [
   { to: "/admin/questions", label: "Bank Soal", icon: DatabaseIcon, exact: false },
   { to: "/admin/questions/import", label: "Impor & Review AI", icon: SparklesIcon, exact: true },
   { to: "/admin/packages", label: "Paket Soal", icon: ClipboardListIcon, exact: false },
+  { to: "/admin/users", label: "Pengguna", icon: UsersIcon, exact: false },
 ];
 
 export function AdminShell({
